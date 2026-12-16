@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yout-ube Redirect</title>
+  <link rel="icon" type="image/png" href="icons/icon32.png">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="popup">
+    <header class="header">
+      <img class="app-icon" src="icons/icon48.png" width="44" height="44" alt="">
+      <div>
+        <h1>Yout-ube Redirect</h1>
+        <p class="subtitle">Open YouTube videos on yout-ube.com</p>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="setting-row">
+        <div class="setting-copy">
+          <label class="setting-title" for="enabled">Redirect YouTube links</label>
+          <p class="setting-help" id="enabledHelp">Videos and playlists open on yout-ube.com.</p>
+        </div>
+        <label class="switch">
+          <input id="enabled" type="checkbox" role="switch" aria-label="Redirect YouTube links" checked>
+          <span class="switch-track" aria-hidden="true"></span>
+        </label>
+      </div>
+    </section>
+
+    <fieldset class="options" id="destinationOptions">
+      <legend>Open clicked links in</legend>
+
+      <label class="option selected" for="newTab">
+        <input type="radio" id="newTab" name="destination" value="new-tab" checked>
+        <span class="option-text">
+          <span class="option-title">New tab</span>
+          <span class="option-help">Opens in front of YouTube.</span>
+        </span>
+      </label>
+
+      <label class="option" for="backgroundTab">
+        <input type="radio" id="backgroundTab" name="destination" value="background">
+        <span class="option-text">
+          <span class="option-title">Background tab</span>
+          <span class="option-help">Opens behind your YouTube tab.</span>
+        </span>
+      </label>
+    </fieldset>
+
+    <p class="status" id="status" role="status" aria-live="polite">Changes save automatically.</p>
+
+    <a class="donate" href="https://account.venmo.com/u/mattjhagen" target="_blank" rel="noopener noreferrer" aria-label="Donate via Venmo (opens in a new tab)">
+      <span class="donate-heart" aria-hidden="true">&#9829;</span>
+      <span>Donate via Venmo</span>
+    </a>
+  </main>
+
+  <script src="popup.js"></script>
+</body>
+</html>

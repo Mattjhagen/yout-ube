@@ -1,18 +1,18 @@
 # Yout-ube Redirect
 
-A small Chrome extension (Manifest V3) that turns YouTube video and playlist links on `youtube.com` into [yout-ube.com](https://www.yout-ube.com/) links. When you click one, it opens in a new tab and leaves your YouTube tab where it is.
+A small browser extension (Manifest V3) for Chrome and Safari that turns YouTube video and playlist links on `youtube.com` into [yout-ube.com](https://www.yout-ube.com/) links. When you click one, it opens in a new tab and leaves your YouTube tab where it is.
 
 After installation, a welcome page opens with a short setup guide and an optional Venmo donation link. The donation link is also in the toolbar popup.
 
 ## Settings
 
-Click the extension icon in Chrome's toolbar to open its settings:
+Click the extension icon in Chrome's toolbar (or in Safari's toolbar or menu) to open its settings:
 
 - **Redirect YouTube links** — turn the extension on or off. When it is off, YouTube links stay on YouTube. Existing links on open YouTube tabs are restored right away.
 - **Open clicked links in** — choose **New tab** (opens in front of YouTube) or **Background tab** (opens behind your YouTube tab).
 - **Donate via Venmo** — opens [account.venmo.com/u/mattjhagen](https://account.venmo.com/u/mattjhagen) in a new tab. Donations are optional.
 
-Settings save automatically and sync through Chrome when you are signed in.
+Settings save automatically and sync through Chrome when you are signed in. In Safari, settings stay on that device.
 
 ## Donate
 
@@ -48,6 +48,17 @@ The extension rewrites links already on the page and keeps watching for links Yo
 
 After changing the extension files, click the reload button on the extension card in `chrome://extensions`, then refresh any open YouTube tabs. After loading a newer version over an older copy, reload the extension and refresh YouTube tabs so the new toolbar button and settings take effect.
 
+## Safari on iPhone
+
+The `safari/` folder contains a Safari Web Extension build with the same features. Apple's Safari Web Extension Packager in App Store Connect builds the iPhone app in the cloud, so you do not need a Mac. You need an Apple Developer Program membership ($99/year).
+
+1. Create an iOS app record in App Store Connect.
+2. In **Users and Access** → **Xcode Cloud** → **Safari Web Extension Packager**, upload `safari/yout-ube-redirect-safari-1.2.0.zip`.
+3. Install the build through TestFlight on your iPhone.
+4. Enable the extension in Settings → Safari → Extensions, allow it on `youtube.com`, then open its popup from Safari's toolbar or menu.
+
+See [safari/README.md](safari/README.md) for the full steps and notes.
+
 ## Permissions and privacy
 
 - Site access: the content script only runs on `youtube.com` pages, as declared in `manifest.json`.
@@ -68,3 +79,4 @@ Read the full [privacy policy](https://yout-ube.mattjhagen.xyz/privacy.html) (so
 - `privacy.html`, `privacy.css` — GitHub Pages privacy policy page at <https://yout-ube.mattjhagen.xyz/privacy.html>.
 - `icons/` — toolbar icon, popup icon and favicon images.
 - `store/` — Chrome Web Store listing copy, screenshots and upload package.
+- `safari/` — Safari Web Extension build for iPhone, iPad and Mac, with the upload zip and setup guide.
