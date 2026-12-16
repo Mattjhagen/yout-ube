@@ -48,7 +48,17 @@ The extension rewrites links already on the page and keeps watching for links Yo
 
 After changing the extension files, click the reload button on the extension card in `chrome://extensions`, then refresh any open YouTube tabs. After loading a newer version over an older copy, reload the extension and refresh YouTube tabs so the new toolbar button and settings take effect.
 
-## Safari on iPhone
+## Safari without an Apple Developer account
+
+The free option is a userscript for the **Userscripts** app on Safari (iPhone, iPad and Mac). It needs no Apple Developer Program membership and no Mac. It has the same redirect, on/off and background-tab controls in a small red **▶** panel on YouTube.
+
+1. Install [Userscripts](https://apps.apple.com/us/app/userscripts/id1463298887) from the App Store.
+2. Enable it in Settings → Safari → Extensions and allow it on `youtube.com`.
+3. Open [yout-ube-redirect.user.js](https://raw.githubusercontent.com/Mattjhagen/yout-ube/main/userscript/yout-ube-redirect.user.js) in Safari and install it from the Userscripts popup.
+
+See [userscript/README.md](userscript/README.md) for the full steps.
+
+## Safari on iPhone (paid Apple Developer account)
 
 The `safari/` folder contains a Safari Web Extension build with the same features. Apple's Safari Web Extension Packager in App Store Connect builds the iPhone app in the cloud, so you do not need a Mac. You need an Apple Developer Program membership ($99/year).
 
@@ -80,3 +90,4 @@ Read the full [privacy policy](https://yout-ube.mattjhagen.xyz/privacy.html) (so
 - `icons/` — toolbar icon, popup icon and favicon images.
 - `store/` — Chrome Web Store listing copy, screenshots and upload package.
 - `safari/` — Safari Web Extension build for iPhone, iPad and Mac, with the upload zip and setup guide.
+- `userscript/` — free Safari userscript version for the Userscripts app, with iPhone and Mac setup steps.

@@ -9,6 +9,8 @@ This folder is the Safari Web Extension build of Yout-ube Redirect. It has the s
 
 The upload package is `yout-ube-redirect-safari-1.2.0.zip`. It contains the full extension with `manifest.json` at the root.
 
+**No Apple Developer account?** Use the free userscript version in [../userscript/](../userscript/). It works in Safari on iPhone, iPad and Mac with the free Userscripts app and needs no Mac or paid account.
+
 ## Requirements
 
 - An **Apple Developer Program** membership ($99/year). Apple's Safari Web Extension Packager in App Store Connect requires it.
