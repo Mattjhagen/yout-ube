@@ -14,13 +14,14 @@ Use this file as the copy-and-paste guide for the Chrome Web Store Developer Das
 | --- | --- |
 | Item name | `Yout-ube Redirect` |
 | Summary (max 132 characters) | `Open YouTube video and playlist links on yout-ube.com in a new tab. Includes on/off and background-tab controls.` |
-| Category | Productivity |
-| Language | English (United States) |
+| Category | Entertainment |
+| Language | English |
 | Homepage URL (optional) | `https://yout-ube.mattjhagen.xyz/` |
 | Support URL | `https://github.com/Mattjhagen/yout-ube/issues` |
 | Store icon | Use `icons/icon128.png` from the package (128×128 PNG, 96×96 artwork with 16px transparent padding). Copy for reference: `store/assets/icon-128.png`. |
 | Screenshots | Upload in order: `store/screenshots/01-open-youtube-links.png`, `store/screenshots/02-settings-and-controls.png`, `store/screenshots/03-welcome-and-donation.png` (1280×800 RGB PNG, square corners). |
 | Small promo tile | `store/assets/promo-small-440x280.png` (440×280 RGB PNG). Optional but recommended for better placement. |
+| Marquee promo tile (optional) | `store/assets/marquee-1400x560.png` (1400×560 RGB PNG). |
 
 ### Detailed description
 
