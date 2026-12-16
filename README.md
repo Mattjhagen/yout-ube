@@ -2,6 +2,15 @@
 
 A small Chrome extension (Manifest V3) that turns YouTube video and playlist links on `youtube.com` into [yout-ube.com](https://www.yout-ube.com/) links. When you click one, it opens in a new tab and leaves your YouTube tab where it is.
 
+## Settings
+
+Click the extension icon in Chrome's toolbar to open its settings:
+
+- **Redirect YouTube links** — turn the extension on or off. When it is off, YouTube links stay on YouTube. Existing links on open YouTube tabs are restored right away.
+- **Open clicked links in** — choose **New tab** (opens in front of YouTube) or **Background tab** (opens behind your YouTube tab).
+
+Settings save automatically and sync through Chrome when you are signed in.
+
 ## What it converts
 
 | Link on `youtube.com` | Opens as |
@@ -20,7 +29,7 @@ Playlist links use yout-ube's `/embed/videoseries?list=...` path because yout-ub
 
 Other YouTube pages (home, search, channels, subscriptions and so on) stay on YouTube, because yout-ube.com only serves video and playlist pages. Links inside the video player itself (end screens, cards, the Share button) are controlled by YouTube's player and are not changed.
 
-The extension rewrites links already on the page, keeps watching for links YouTube adds later, and opens them in a new tab on click. It also handles plain clicks, Ctrl/Cmd-clicks, middle-clicks, keyboard activation and "Open link in new tab" from the context menu, because the link itself is rewritten.
+The extension rewrites links already on the page and keeps watching for links YouTube adds later. On click it opens the yout-ube.com URL in a new tab. Because the link itself is rewritten, middle-click, Ctrl/Cmd-click, keyboard activation and "Open link in new tab" from the context menu also go to yout-ube.com.
 
 ## Install in Chrome
 
@@ -30,17 +39,19 @@ The extension rewrites links already on the page, keeps watching for links YouTu
 4. Click **Load unpacked** and choose this folder (the one that contains `manifest.json`).
 5. Open `https://www.youtube.com/` and click a video or playlist. It opens on `https://www.yout-ube.com/` in a new tab.
 
-After changing the extension files, click the reload button on the extension card in `chrome://extensions`, then refresh any open YouTube tabs.
+After changing the extension files, click the reload button on the extension card in `chrome://extensions`, then refresh any open YouTube tabs. After loading version 1.1.0 over an older copy, reload the extension and refresh YouTube tabs so the new toolbar button and settings take effect.
 
 ## Permissions and privacy
 
-- The extension only runs on `youtube.com` pages (declared in `manifest.json`).
-- It requests no Chrome permissions beyond that site access.
-- It collects no data and sends nothing to the developer.
+- Site access: the content script only runs on `youtube.com` pages, as declared in `manifest.json`.
+- `storage`: saves the on/off and tab settings in `chrome.storage.sync`. If you are signed in to Chrome, Chrome syncs these settings with your account. They are not sent to the developer.
+- The extension collects no data.
 - It does not host videos or block ads itself. It only sends you to yout-ube.com, a third-party site that is not affiliated with this extension. Whether a video plays without ads depends on yout-ube.com and YouTube.
 
 ## Files
 
-- `manifest.json` — extension manifest (Manifest V3, content script on `*.youtube.com`).
-- `content.js` — URL conversion, link rewriting and click handling. Has no dependencies.
-- `icons/` — toolbar and Chrome Web Store icons.
+- `manifest.json` — extension manifest (Manifest V3), toolbar button, popup, storage permission and content script.
+- `content.js` — URL conversion, link rewriting, click handling and on/off support. Has no dependencies.
+- `background.js` — service worker that opens yout-ube.com tabs in front or in the background.
+- `popup.html`, `popup.css`, `popup.js` — toolbar settings popup.
+- `icons/` — toolbar icon, popup icon and favicon images.

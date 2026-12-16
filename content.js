@@ -2,12 +2,13 @@
  * Yout-ube Redirect
  *
  * Rewrites YouTube video and playlist links on youtube.com to
- * https://www.yout-ube.com/ and opens them in a new tab when clicked.
+ * https://www.yout-ube.com/ and asks the extension to open them in a new tab.
  */
 (function initYoutUbeRedirect(globalScope) {
   'use strict';
 
   const YOUT_UBE_ORIGIN = 'https://www.yout-ube.com';
+  const DEFAULT_SETTINGS = Object.freeze({ enabled: true, openInBackground: false });
   const YOUTUBE_DOMAIN = /(^|\.)youtube\.com$/i;
   const YOUTU_BE_DOMAIN = /^(www\.)?youtu\.be$/i;
   const VIDEO_ID = /^[A-Za-z0-9_-]+$/;
@@ -98,17 +99,35 @@
     return convertParsedUrl(url, typeof depth === 'number' ? depth : 0);
   }
 
+  function normalizeSettings(stored) {
+    const value = stored || {};
+    return {
+      enabled: value.enabled !== false,
+      openInBackground: value.openInBackground === true
+    };
+  }
+
   // Node can load the converter for testing without a browser.
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { convertUrl: convertUrl, YOUT_UBE_ORIGIN: YOUT_UBE_ORIGIN };
+    module.exports = {
+      convertUrl: convertUrl,
+      normalizeSettings: normalizeSettings,
+      YOUT_UBE_ORIGIN: YOUT_UBE_ORIGIN,
+      DEFAULT_SETTINGS: DEFAULT_SETTINGS
+    };
     return;
   }
 
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
 
-  // Each rewritten anchor keeps its original target and rel so they can be
-  // restored if YouTube reuses the element for a non-YouTube link.
+  // Each rewritten anchor keeps its original attributes so they can be restored
+  // when redirects are turned off or YouTube reuses the element for another link.
   const rewrittenAnchors = new WeakMap();
+  let observer = null;
+  let active = false;
+  // Start as off until stored settings load, so a disabled extension never
+  // touches the page.
+  let settings = { enabled: false, openInBackground: DEFAULT_SETTINGS.openInBackground };
 
   function pageBase() {
     return document.baseURI || window.location.href;
@@ -139,10 +158,15 @@
     if (!state) {
       rewrittenAnchors.set(anchor, {
         href: convertedUrl,
+        originalHref: currentHref,
         originalTarget: anchor.getAttribute('target'),
         originalRel: anchor.getAttribute('rel')
       });
     } else {
+      if (currentHref !== state.href) {
+        // YouTube pointed the same element at another video.
+        state.originalHref = currentHref;
+      }
       state.href = convertedUrl;
     }
 
@@ -183,7 +207,28 @@
     }
   }
 
+  function restoreAnchor(anchor) {
+    const state = rewrittenAnchors.get(anchor);
+    if (!state) return;
+
+    if (anchor.getAttribute('href') === state.href) {
+      restoreAttribute(anchor, 'href', state.originalHref);
+    }
+    restoreAttribute(anchor, 'target', state.originalTarget);
+    restoreAttribute(anchor, 'rel', state.originalRel);
+    rewrittenAnchors.delete(anchor);
+  }
+
+  function restoreAllAnchors() {
+    const anchors = document.querySelectorAll('a');
+    for (let i = 0; i < anchors.length; i += 1) {
+      restoreAnchor(anchors[i]);
+    }
+  }
+
   function handleMutations(mutations) {
+    if (!active) return;
+
     for (let i = 0; i < mutations.length; i += 1) {
       const mutation = mutations[i];
 
@@ -204,20 +249,36 @@
     }
   }
 
-  const observer = new MutationObserver(handleMutations);
-  observer.observe(document, {
-    childList: true,
-    subtree: true,
-    attributes: true,
-    attributeFilter: ['href']
-  });
+  function scanDocument() {
+    if (active) rewriteTree(document);
+  }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function scanDocument() {
+  function applyEnabledState(enabled) {
+    if (enabled === active) return;
+
+    if (enabled) {
+      active = true;
+      observer = new MutationObserver(handleMutations);
+      observer.observe(document, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['href']
+      });
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', scanDocument, { once: true });
+      }
       rewriteTree(document);
-    }, { once: true });
-  } else {
-    rewriteTree(document);
+      return;
+    }
+
+    active = false;
+    if (observer) {
+      observer.disconnect();
+      observer = null;
+    }
+    document.removeEventListener('DOMContentLoaded', scanDocument);
+    restoreAllAnchors();
   }
 
   function findLink(event) {
@@ -252,7 +313,36 @@
     return null;
   }
 
+  function requestOpen(url) {
+    let messageSent = false;
+
+    if (typeof chrome !== 'undefined' && chrome.runtime &&
+        typeof chrome.runtime.sendMessage === 'function') {
+      try {
+        chrome.runtime.sendMessage({ type: 'open-yout-ube', url: url }, function onResponse(response) {
+          if (chrome.runtime && chrome.runtime.lastError) {
+            // The service worker did not answer; fall back to a foreground tab.
+            window.open(url, '_blank', 'noopener,noreferrer');
+            return;
+          }
+          if (response && response.ok === false && response.error === 'disabled') {
+            settings.enabled = false;
+            applyEnabledState(false);
+          }
+        });
+        messageSent = true;
+      } catch (error) {
+        messageSent = false;
+      }
+    }
+
+    if (!messageSent) {
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+  }
+
   function handleClick(event) {
+    if (!settings.enabled) return;
     if (event.button !== 0 || event.defaultPrevented) return;
 
     const anchor = findLink(event);
@@ -263,8 +353,40 @@
 
     event.preventDefault();
     event.stopImmediatePropagation();
-    window.open(target, '_blank', 'noopener,noreferrer');
+    requestOpen(target);
+  }
+
+  function loadInitialSettings() {
+    if (typeof chrome === 'undefined' || !chrome.storage || !chrome.storage.sync) {
+      settings = normalizeSettings(DEFAULT_SETTINGS);
+      applyEnabledState(settings.enabled);
+      return;
+    }
+
+    chrome.storage.sync.get(DEFAULT_SETTINGS, function onLoaded(stored) {
+      if (chrome.runtime && chrome.runtime.lastError) {
+        stored = DEFAULT_SETTINGS;
+      }
+      settings = normalizeSettings(stored);
+      applyEnabledState(settings.enabled);
+    });
   }
 
   window.addEventListener('click', handleClick, true);
+
+  if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.onChanged) {
+    chrome.storage.onChanged.addListener(function onStorageChanged(changes, areaName) {
+      if (areaName !== 'sync') return;
+
+      if (changes.enabled) {
+        settings.enabled = changes.enabled.newValue !== false;
+        applyEnabledState(settings.enabled);
+      }
+      if (changes.openInBackground) {
+        settings.openInBackground = changes.openInBackground.newValue === true;
+      }
+    });
+  }
+
+  loadInitialSettings();
 })(typeof globalThis !== 'undefined' ? globalThis : this);
