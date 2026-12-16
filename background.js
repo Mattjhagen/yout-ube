@@ -39,6 +39,11 @@ function isYoutUbeUrl(value) {
   }
 }
 
+chrome.runtime.onInstalled.addListener(function handleInstalled(details) {
+  if (!details || details.reason !== 'install') return;
+  chrome.tabs.create({ url: chrome.runtime.getURL('welcome.html') });
+});
+
 chrome.runtime.onMessage.addListener(function handleMessage(message, sender, sendResponse) {
   if (!message || message.type !== 'open-yout-ube') return false;
 

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Yout-ube Redirect",
-  "version": "1.1.0",
-  "description": "Open YouTube video and playlist links on yout-ube.com in a new tab.",
+  "version": "1.2.0",
+  "description": "Open YouTube video and playlist links on yout-ube.com in a new tab. Includes on/off and background-tab controls.",
   "icons": {
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",
