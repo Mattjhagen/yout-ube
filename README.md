@@ -55,7 +55,7 @@ After changing the extension files, click the reload button on the extension car
 - The extension collects no data.
 - It does not host videos or block ads itself. It only sends you to yout-ube.com, a third-party site that is not affiliated with this extension. Whether a video plays without ads depends on yout-ube.com and YouTube.
 
-Read the full [privacy policy](https://mattjhagen.github.io/yout-ube/privacy.html) (source: [PRIVACY.md](PRIVACY.md)).
+Read the full [privacy policy](https://yout-ube.mattjhagen.xyz/privacy.html) (source: [PRIVACY.md](PRIVACY.md)).
 
 ## Files
 
@@ -65,6 +65,6 @@ Read the full [privacy policy](https://mattjhagen.github.io/yout-ube/privacy.htm
 - `popup.html`, `popup.css`, `popup.js` — toolbar settings popup with the Venmo donation link.
 - `welcome.html`, `welcome.css` — page shown once after installation.
 - `PRIVACY.md` — privacy policy.
-- `privacy.html`, `privacy.css` — GitHub Pages privacy policy page at <https://mattjhagen.github.io/yout-ube/privacy.html>.
+- `privacy.html`, `privacy.css` — GitHub Pages privacy policy page at <https://yout-ube.mattjhagen.xyz/privacy.html>.
 - `icons/` — toolbar icon, popup icon and favicon images.
 - `store/` — Chrome Web Store listing copy, screenshots and upload package.
