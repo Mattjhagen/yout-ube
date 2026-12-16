@@ -16,7 +16,7 @@ Use this file as the copy-and-paste guide for the Chrome Web Store Developer Das
 | Summary (max 132 characters) | `Open YouTube video and playlist links on yout-ube.com in a new tab. Includes on/off and background-tab controls.` |
 | Category | Productivity |
 | Language | English (United States) |
-| Homepage URL (optional) | `https://github.com/Mattjhagen/yout-ube` |
+| Homepage URL (optional) | `https://mattjhagen.github.io/yout-ube/` |
 | Support URL | `https://github.com/Mattjhagen/yout-ube/issues` |
 | Store icon | Use `icons/icon128.png` from the package (128×128 PNG, 96×96 artwork with 16px transparent padding). Copy for reference: `store/assets/icon-128.png`. |
 | Screenshots | Upload in order: `store/screenshots/01-open-youtube-links.png`, `store/screenshots/02-settings-and-controls.png`, `store/screenshots/03-welcome-and-donation.png` (1280×800 RGB PNG, square corners). |
@@ -42,7 +42,7 @@ How it works
 The extension runs only on youtube.com pages. It finds video and playlist links on the page and rewrites them to yout-ube.com. When you click one, it opens in a new tab. YouTube home, search, channel and subscription pages stay on YouTube because yout-ube.com only serves video and playlist pages. Links inside the video player (end screens, cards and the Share button) are controlled by YouTube and are not changed.
 
 Privacy
-No accounts, no analytics, no ads and no data collection. Your two settings are stored with Chrome's sync storage and are not sent to the developer. Read the privacy policy: https://github.com/Mattjhagen/yout-ube/blob/main/PRIVACY.md
+No accounts, no analytics, no ads and no data collection. Your two settings are stored with Chrome's sync storage and are not sent to the developer. Read the privacy policy: https://mattjhagen.github.io/yout-ube/privacy.html
 
 Good to know
 Yout-ube Redirect is free. Donations are optional and do not unlock extra features. Donate via Venmo: https://account.venmo.com/u/mattjhagen
@@ -59,7 +59,7 @@ This extension is not affiliated with YouTube or yout-ube.com. Video and playlis
 | Remote code | **No**, I am not using remote code. All logic is included in the package. |
 | Data collection | Select **None**. The extension does not collect or use any user data categories. |
 | Certifications | Confirm: not selling or transferring user data; not using or transferring data for purposes unrelated to the single purpose; not using or transferring data to determine creditworthiness or for lending purposes. |
-| Privacy policy URL | `https://github.com/Mattjhagen/yout-ube/blob/main/PRIVACY.md` |
+| Privacy policy URL | `https://mattjhagen.github.io/yout-ube/privacy.html` |
 
 Optional notes for reviewers:
 - A welcome page (`welcome.html`) opens once, only when `chrome.runtime.onInstalled` fires with `reason === "install"`.
@@ -92,6 +92,6 @@ Optional notes for reviewers:
 - [ ] Store listing copy, category and language filled.
 - [ ] 1280×800 screenshots uploaded (3).
 - [ ] 440×280 small promo tile uploaded.
-- [ ] Privacy policy URL is public (push to GitHub `main` first).
+- [ ] Privacy policy URL is live: `https://mattjhagen.github.io/yout-ube/privacy.html` returns 200.
 - [ ] Single purpose, permission justifications and data collection answers filled.
 - [ ] Visibility set to Public, then submitted for review.

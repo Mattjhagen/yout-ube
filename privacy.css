@@ -1,0 +1,150 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: #17202a;
+  line-height: 1.65;
+  background:
+    radial-gradient(circle at top left, rgba(230, 33, 47, 0.08), transparent 42%),
+    radial-gradient(circle at bottom right, rgba(0, 140, 255, 0.09), transparent 45%),
+    #f5f7fa;
+}
+
+.page {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 40px 20px 56px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.brand img {
+  flex: 0 0 auto;
+  width: 52px;
+  height: 52px;
+  filter: drop-shadow(0 3px 8px rgba(230, 33, 47, 0.25));
+}
+
+.home {
+  display: inline-block;
+  font-size: 19px;
+  font-weight: 700;
+  color: #17202a;
+  text-decoration: none;
+}
+
+.home:hover {
+  color: #e6212f;
+}
+
+.tagline {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: #5f6b7a;
+}
+
+.card {
+  padding: 36px 40px 32px;
+  background: #ffffff;
+  border: 1px solid #e6ebf1;
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(23, 32, 42, 0.06);
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #e6212f;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: 30px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.updated {
+  margin: 0 0 22px;
+  font-size: 14px;
+  color: #5f6b7a;
+}
+
+.lead {
+  margin: 0 0 8px;
+  padding: 14px 16px;
+  background: #f5f7fa;
+  border-left: 4px solid #e6212f;
+  border-radius: 8px;
+  font-size: 16px;
+  color: #17202a;
+}
+
+h2 {
+  margin: 28px 0 8px;
+  font-size: 19px;
+  line-height: 1.3;
+}
+
+p {
+  margin: 0 0 14px;
+  font-size: 15px;
+  color: #3d4856;
+}
+
+code {
+  padding: 1px 5px;
+  background: #f1f4f8;
+  border: 1px solid #e1e7ef;
+  border-radius: 5px;
+  font-size: 0.92em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: #17202a;
+}
+
+a {
+  color: #0077d9;
+  text-underline-offset: 2px;
+}
+
+a:hover {
+  color: #e6212f;
+}
+
+.footer {
+  margin-top: 22px;
+  text-align: center;
+  font-size: 13px;
+  color: #6b7786;
+}
+
+.footer p {
+  margin: 4px 0;
+  font-size: 13px;
+  color: #6b7786;
+}
+
+@media (max-width: 560px) {
+  .page {
+    padding: 24px 14px 40px;
+  }
+
+  .card {
+    padding: 24px 20px;
+  }
+
+  h1 {
+    font-size: 25px;
+  }
+}
