@@ -1,19 +1,26 @@
 /*
  * Yout-ube Redirect service worker.
  *
- * Opens yout-ube.com URLs in a new tab, in front or in the background
+ * Opens the target URL in a new tab, in front or in the background
  * depending on the saved settings.
  */
 'use strict';
 
 const YOUT_UBE_ORIGIN = 'https://www.yout-ube.com';
-const DEFAULT_SETTINGS = Object.freeze({ enabled: true, openInBackground: false });
+const YOUTUBE_NOCOOKIE_ORIGIN = 'https://www.youtube-nocookie.com';
+const ALLOWED_ORIGINS = [
+  YOUT_UBE_ORIGIN,
+  YOUTUBE_NOCOOKIE_ORIGIN,
+  'https://youtube-nocookie.com'
+];
+const DEFAULT_SETTINGS = Object.freeze({ enabled: true, openInBackground: false, playNext: true });
 
 function normalizeSettings(stored) {
   const value = stored || {};
   return {
     enabled: value.enabled !== false,
-    openInBackground: value.openInBackground === true
+    openInBackground: value.openInBackground === true,
+    playNext: value.playNext !== false
   };
 }
 
@@ -29,11 +36,11 @@ function loadSettings() {
   });
 }
 
-function isYoutUbeUrl(value) {
+function isAllowedTargetUrl(value) {
   if (typeof value !== 'string') return false;
   try {
     const url = new URL(value);
-    return url.protocol === 'https:' && url.origin === YOUT_UBE_ORIGIN;
+    return url.protocol === 'https:' && ALLOWED_ORIGINS.indexOf(url.origin) !== -1;
   } catch (error) {
     return false;
   }
@@ -47,7 +54,7 @@ chrome.runtime.onInstalled.addListener(function handleInstalled(details) {
 chrome.runtime.onMessage.addListener(function handleMessage(message, sender, sendResponse) {
   if (!message || message.type !== 'open-yout-ube') return false;
 
-  if (!isYoutUbeUrl(message.url)) {
+  if (!isAllowedTargetUrl(message.url)) {
     sendResponse({ ok: false, error: 'invalid-url' });
     return false;
   }

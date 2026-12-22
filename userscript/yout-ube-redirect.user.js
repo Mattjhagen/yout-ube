@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Yout-ube Redirect
 // @namespace    https://yout-ube.mattjhagen.xyz/
-// @version      1.2.0
-// @description  Open YouTube video and playlist links on yout-ube.com in a new tab. Includes on/off and background-tab controls.
+// @version      1.3.0
+// @description  Open YouTube links in a new tab. Plays related videos after a video ends and keeps playlists in order. Includes on/off and background-tab controls.
 // @match        *://*.youtube.com/*
 // @run-at       document-start
 // @noframes
@@ -23,11 +23,14 @@
   'use strict';
 
   const YOUT_UBE_ORIGIN = 'https://www.yout-ube.com';
-  const DEFAULT_SETTINGS = Object.freeze({ enabled: true, openInBackground: false });
+  const YOUTUBE_NOCOOKIE_ORIGIN = 'https://www.youtube-nocookie.com';
+  const DEFAULT_SETTINGS = Object.freeze({ enabled: true, openInBackground: false, playNext: true });
   const YOUTUBE_DOMAIN = /(^|\.)youtube\.com$/i;
   const YOUTU_BE_DOMAIN = /^(www\.)?youtu\.be$/i;
   const VIDEO_ID = /^[A-Za-z0-9_-]+$/;
   const MAX_REDIRECT_DEPTH = 2;
+  const RELATED_LIMIT = 20;
+  const RELATED_TIMEOUT_MS = 2500;
   const UI_ID = 'yout-ube-userscript-ui';
 
   function cleanPath(pathname) {
@@ -115,11 +118,279 @@
     return convertParsedUrl(url, typeof depth === 'number' ? depth : 0);
   }
 
+  // Finds the video or playlist a YouTube link points at. This keeps playlist
+  // IDs that yout-ube.com drops when it redirects a /watch link.
+  function resolveParsedLink(url, depth) {
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+
+    const host = url.hostname.toLowerCase();
+    const path = cleanPath(url.pathname);
+
+    if (YOUTU_BE_DOMAIN.test(host)) {
+      const match = path.match(/^\/([^/]+)$/);
+      if (!match || !VIDEO_ID.test(match[1])) return null;
+      const link = { type: 'video', videoId: match[1] };
+      if (hasValue(url.searchParams.get('list'))) {
+        link.list = url.searchParams.get('list');
+      }
+      return link;
+    }
+
+    if (!YOUTUBE_DOMAIN.test(host)) return null;
+
+    if (path === '/watch') {
+      const videoId = url.searchParams.get('v');
+      const list = url.searchParams.get('list');
+      if (hasValue(videoId)) {
+        const link = { type: 'video', videoId: videoId };
+        if (hasValue(list)) link.list = list;
+        return link;
+      }
+      if (hasValue(list)) {
+        return { type: 'playlist', list: list };
+      }
+      return null;
+    }
+
+    if (path === '/playlist' || path === '/embed/videoseries') {
+      const list = url.searchParams.get('list');
+      if (!hasValue(list)) return null;
+      return { type: 'playlist', list: list };
+    }
+
+    const idPath = path.match(/^\/(shorts|live|embed)\/([^/]+)$/);
+    if (idPath && idPath[2] !== 'videoseries' && VIDEO_ID.test(idPath[2])) {
+      return { type: 'video', videoId: idPath[2] };
+    }
+
+    if (depth < MAX_REDIRECT_DEPTH && (path === '/redirect' || path === '/attribution_link')) {
+      const wrapped = url.searchParams.get(path === '/redirect' ? 'q' : 'u');
+      if (!hasValue(wrapped)) return null;
+      return resolveLink(wrapped, 'https://www.youtube.com/', depth + 1);
+    }
+
+    return null;
+  }
+
+  function resolveLink(rawUrl, baseUrl, depth) {
+    if (typeof rawUrl !== 'string') return null;
+    const value = rawUrl.trim();
+    if (!value) return null;
+
+    let url;
+    try {
+      url = baseUrl ? new URL(value, baseUrl) : new URL(value);
+    } catch (error) {
+      return null;
+    }
+
+    return resolveParsedLink(url, typeof depth === 'number' ? depth : 0);
+  }
+
+  function playlistEmbedUrl(list) {
+    const params = new URLSearchParams();
+    params.set('list', list);
+    params.set('autoplay', '1');
+    params.set('iv_load_policy', '3');
+    params.set('loop', '1');
+    return YOUTUBE_NOCOOKIE_ORIGIN + '/embed/videoseries?' + params.toString();
+  }
+
+  function videoEmbedUrl(link, relatedIds) {
+    const params = new URLSearchParams();
+    params.set('autoplay', '1');
+    params.set('iv_load_policy', '3');
+
+    if (hasValue(link.list)) {
+      params.set('list', link.list);
+      params.set('loop', '1');
+    } else {
+      const related = [];
+      const candidates = Array.isArray(relatedIds) ? relatedIds : [];
+      for (let i = 0; i < candidates.length; i += 1) {
+        const id = candidates[i];
+        if (id !== link.videoId && VIDEO_ID.test(id) && related.indexOf(id) === -1) {
+          related.push(id);
+        }
+      }
+
+      if (related.length > 0) {
+        params.set('playlist', [link.videoId].concat(related).join(','));
+        params.set('loop', '1');
+      } else {
+        params.set('loop', '0');
+      }
+    }
+
+    return YOUTUBE_NOCOOKIE_ORIGIN + '/embed/' + encodeURIComponent(link.videoId) + '?' + params.toString();
+  }
+
+  function embedUrlForLink(link, relatedIds) {
+    if (!link) return null;
+    if (link.type === 'playlist') return playlistEmbedUrl(link.list);
+    return videoEmbedUrl(link, relatedIds || []);
+  }
+
+  function targetUrl(rawUrl, baseUrl, settings, relatedIds) {
+    if (!settings || settings.playNext === false) {
+      return convertUrl(rawUrl, baseUrl);
+    }
+    return embedUrlForLink(resolveLink(rawUrl, baseUrl), relatedIds);
+  }
+
+  function relatedFromData(data, currentId, limit) {
+    const ids = [];
+    const max = typeof limit === 'number' ? limit : RELATED_LIMIT;
+
+    function add(id) {
+      if (ids.length >= max) return;
+      if (typeof id !== 'string' || !VIDEO_ID.test(id)) return;
+      if (id === currentId || ids.indexOf(id) !== -1) return;
+      ids.push(id);
+    }
+
+    function walk(node) {
+      if (!node || typeof node !== 'object' || ids.length >= max) return;
+
+      if (Array.isArray(node)) {
+        for (let i = 0; i < node.length && ids.length < max; i += 1) {
+          walk(node[i]);
+        }
+        return;
+      }
+
+      if (node.lockupViewModel) {
+        if (node.lockupViewModel.contentType === 'LOCKUP_CONTENT_TYPE_VIDEO') {
+          add(node.lockupViewModel.contentId);
+        }
+        return;
+      }
+      if (node.compactVideoRenderer) {
+        add(node.compactVideoRenderer.videoId);
+        return;
+      }
+      if (node.videoRenderer) {
+        add(node.videoRenderer.videoId);
+        return;
+      }
+      if (node.gridVideoRenderer) {
+        add(node.gridVideoRenderer.videoId);
+        return;
+      }
+      if (node.reelShelfRenderer || node.shortsLockupViewModel) return;
+
+      const keys = Object.keys(node);
+      for (let i = 0; i < keys.length && ids.length < max; i += 1) {
+        walk(node[keys[i]]);
+      }
+    }
+
+    const secondary = data && data.contents &&
+      data.contents.twoColumnWatchNextResults &&
+      data.contents.twoColumnWatchNextResults.secondaryResults &&
+      data.contents.twoColumnWatchNextResults.secondaryResults.secondaryResults &&
+      data.contents.twoColumnWatchNextResults.secondaryResults.secondaryResults.results;
+
+    if (Array.isArray(secondary)) {
+      for (let i = 0; i < secondary.length && ids.length < max; i += 1) {
+        walk(secondary[i]);
+      }
+    }
+
+    return ids;
+  }
+
+  function extractJsonObject(html, name) {
+    const markers = [
+      'var ' + name + ' = ',
+      'window["' + name + '"] = ',
+      "window['" + name + "'] = ",
+      '"' + name + '":'
+    ];
+
+    for (let m = 0; m < markers.length; m += 1) {
+      let from = 0;
+      while (from < html.length) {
+        const markerIndex = html.indexOf(markers[m], from);
+        if (markerIndex === -1) break;
+        const start = html.indexOf('{', markerIndex + markers[m].length);
+        if (start === -1) break;
+
+        let depth = 0;
+        let inString = false;
+        let escaped = false;
+        for (let i = start; i < html.length; i += 1) {
+          const char = html[i];
+          if (inString) {
+            if (escaped) {
+              escaped = false;
+            } else if (char === '\\') {
+              escaped = true;
+            } else if (char === '"') {
+              inString = false;
+            }
+            continue;
+          }
+          if (char === '"') {
+            inString = true;
+          } else if (char === '{') {
+            depth += 1;
+          } else if (char === '}') {
+            depth -= 1;
+            if (depth === 0) {
+              try {
+                return JSON.parse(html.slice(start, i + 1));
+              } catch (error) {
+                break;
+              }
+            }
+          }
+        }
+        from = markerIndex + markers[m].length;
+      }
+    }
+    return null;
+  }
+
+  function extractInitialData(html) {
+    if (typeof html !== 'string') return null;
+
+    const script = html.match(/<script[^>]*\bid=["']yt-initial-data["'][^>]*>([\s\S]*?)<\/script>/i);
+    if (script) {
+      try {
+        return JSON.parse(script[1]);
+      } catch (error) {
+        // Fall through to the older page format below.
+      }
+    }
+    return extractJsonObject(html, 'ytInitialData');
+  }
+
+  function extractRelatedVideoIds(html, currentId, limit) {
+    if (typeof html !== 'string' || !html) return [];
+    const max = typeof limit === 'number' ? limit : RELATED_LIMIT;
+
+    const data = extractInitialData(html);
+    const ids = data ? relatedFromData(data, currentId, max) : [];
+    if (ids.length > 0) return ids;
+
+    const fallback = [];
+    const pattern = /"watchEndpoint":\{"videoId":"([A-Za-z0-9_-]+)"/g;
+    let match = pattern.exec(html);
+    while (match && fallback.length < max) {
+      const id = match[1];
+      if (id !== currentId && fallback.indexOf(id) === -1) fallback.push(id);
+      match = pattern.exec(html);
+    }
+    return fallback;
+  }
+
   function normalizeSettings(stored) {
     const value = stored || {};
     return {
       enabled: value.enabled !== false,
-      openInBackground: value.openInBackground === true
+      openInBackground: value.openInBackground === true,
+      playNext: value.playNext !== false
     };
   }
 
@@ -127,8 +398,16 @@
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
       convertUrl: convertUrl,
+      resolveLink: resolveLink,
+      playlistEmbedUrl: playlistEmbedUrl,
+      videoEmbedUrl: videoEmbedUrl,
+      embedUrlForLink: embedUrlForLink,
+      targetUrl: targetUrl,
+      extractInitialData: extractInitialData,
+      extractRelatedVideoIds: extractRelatedVideoIds,
       normalizeSettings: normalizeSettings,
       YOUT_UBE_ORIGIN: YOUT_UBE_ORIGIN,
+      YOUTUBE_NOCOOKIE_ORIGIN: YOUTUBE_NOCOOKIE_ORIGIN,
       DEFAULT_SETTINGS: DEFAULT_SETTINGS
     };
     return;
@@ -173,7 +452,7 @@
     '  position: absolute;',
     '  right: 0;',
     '  bottom: 46px;',
-    '  width: 230px;',
+    '  width: 250px;',
     '  padding: 12px;',
     '  border-radius: 12px;',
     '  background: #fff;',
@@ -241,12 +520,13 @@
   // Each rewritten anchor keeps its original attributes so they can be restored
   // when redirects are turned off or YouTube reuses the element for another link.
   const rewrittenAnchors = new WeakMap();
+  const relatedCache = new Map();
   let observer = null;
   let active = false;
   let ui = null;
   // Start as off until stored settings load, so a disabled script never
   // touches the page.
-  let settings = { enabled: false, openInBackground: DEFAULT_SETTINGS.openInBackground };
+  let settings = { enabled: false, openInBackground: DEFAULT_SETTINGS.openInBackground, playNext: DEFAULT_SETTINGS.playNext };
 
   function pageBase() {
     return document.baseURI || window.location.href;
@@ -271,8 +551,10 @@
     const state = rewrittenAnchors.get(anchor);
 
     if (!convertedUrl) {
-      // Undo our changes only when YouTube replaces the href we wrote.
-      if (state && currentHref !== state.href) {
+      if (state) {
+        if (currentHref === state.href) {
+          restoreAttribute(anchor, 'href', state.originalHref);
+        }
         restoreAttribute(anchor, 'target', state.originalTarget);
         restoreAttribute(anchor, 'rel', state.originalRel);
         rewrittenAnchors.delete(anchor);
@@ -312,8 +594,10 @@
 
   function rewriteAnchor(anchor) {
     if (!anchor || anchor.nodeType !== 1 || anchor.tagName !== 'A' || isUiNode(anchor)) return;
-    const href = anchor.getAttribute('href');
-    const converted = href === null ? null : convertUrl(href, pageBase());
+    const currentHref = anchor.getAttribute('href');
+    const state = rewrittenAnchors.get(anchor);
+    const sourceHref = state && currentHref === state.href ? state.originalHref : currentHref;
+    const converted = sourceHref === null ? null : targetUrl(sourceHref, pageBase(), settings, []);
     applyRewrite(anchor, converted);
   }
 
@@ -348,6 +632,14 @@
     const anchors = document.querySelectorAll('a');
     for (let i = 0; i < anchors.length; i += 1) {
       restoreAnchor(anchors[i]);
+    }
+  }
+
+  function refreshAnchors() {
+    if (!active) return;
+    const anchors = document.querySelectorAll('a[href]');
+    for (let i = 0; i < anchors.length; i += 1) {
+      rewriteAnchor(anchors[i]);
     }
   }
 
@@ -426,17 +718,76 @@
     return null;
   }
 
-  function clickTarget(anchor) {
+  function clickInfo(anchor) {
     const href = anchor.getAttribute('href');
     if (href === null) return null;
 
-    const converted = convertUrl(href, pageBase());
-    if (converted) return converted;
-
-    // The anchor is already rewritten to our yout-ube URL.
     const state = rewrittenAnchors.get(anchor);
-    if (state && href === state.href) return state.href;
-    return null;
+    const sourceHref = state && href === state.href ? state.originalHref : href;
+    const link = resolveLink(sourceHref, pageBase());
+    if (!link) return null;
+
+    return { sourceHref: sourceHref, link: link };
+  }
+
+  function extractRelatedFromCurrentPage(videoId) {
+    try {
+      if (cleanPath(window.location.pathname) !== '/watch') return [];
+      if (!YOUTUBE_DOMAIN.test(window.location.hostname)) return [];
+      const current = new URLSearchParams(window.location.search).get('v');
+      if (current !== videoId) return [];
+
+      const script = document.getElementById('yt-initial-data');
+      if (!script || !script.textContent) return [];
+      return relatedFromData(JSON.parse(script.textContent), videoId, RELATED_LIMIT);
+    } catch (error) {
+      return [];
+    }
+  }
+
+  function fetchRelatedVideoIds(videoId) {
+    if (relatedCache.has(videoId)) {
+      return Promise.resolve(relatedCache.get(videoId));
+    }
+
+    const fromPage = extractRelatedFromCurrentPage(videoId);
+    if (fromPage.length > 0) {
+      relatedCache.set(videoId, fromPage);
+      return Promise.resolve(fromPage);
+    }
+
+    let controller = null;
+    let timer = null;
+    if (typeof AbortController !== 'undefined') {
+      controller = new AbortController();
+      timer = setTimeout(function abortFetch() {
+        controller.abort();
+      }, RELATED_TIMEOUT_MS);
+    }
+
+    const options = {
+      credentials: 'same-origin',
+      headers: { Accept: 'text/html' }
+    };
+    if (controller) options.signal = controller.signal;
+
+    return fetch('/watch?v=' + encodeURIComponent(videoId) + '&hl=en', options)
+      .then(function readPage(response) {
+        if (!response.ok) throw new Error('YouTube page request failed');
+        return response.text();
+      })
+      .then(function parsePage(html) {
+        const ids = extractRelatedVideoIds(html, videoId, RELATED_LIMIT);
+        if (ids.length > 0) relatedCache.set(videoId, ids);
+        return ids;
+      })
+      .catch(function onFetchError() {
+        return [];
+      })
+      .then(function finish(ids) {
+        if (timer) clearTimeout(timer);
+        return ids;
+      });
   }
 
   function requestOpen(url) {
@@ -476,12 +827,36 @@
     const anchor = findLink(event);
     if (!anchor) return;
 
-    const target = clickTarget(anchor);
-    if (!target) return;
+    const info = clickInfo(anchor);
+    if (!info) return;
+
+    const link = info.link;
+    let target = null;
+    let pending = null;
+
+    if (!settings.playNext) {
+      target = convertUrl(info.sourceHref, pageBase());
+    } else if (link.type === 'playlist') {
+      target = playlistEmbedUrl(link.list);
+    } else if (hasValue(link.list)) {
+      target = videoEmbedUrl(link, []);
+    } else {
+      pending = fetchRelatedVideoIds(link.videoId);
+    }
+
+    if (!target && !pending) return;
 
     event.preventDefault();
     event.stopImmediatePropagation();
-    requestOpen(target);
+
+    if (target) {
+      requestOpen(target);
+      return;
+    }
+
+    pending.then(function openWithRelated(relatedIds) {
+      requestOpen(videoEmbedUrl(link, relatedIds));
+    });
   }
 
   function addStyles(css) {
@@ -527,8 +902,10 @@
   function updateUi() {
     if (!ui) return;
     const enabledInput = ui.querySelector('#yout-ube-userscript-enabled');
+    const playNextInput = ui.querySelector('#yout-ube-userscript-playnext');
     const backgroundInput = ui.querySelector('#yout-ube-userscript-background');
     if (enabledInput) enabledInput.checked = settings.enabled === true;
+    if (playNextInput) playNextInput.checked = settings.playNext === true;
     if (backgroundInput) backgroundInput.checked = settings.openInBackground === true;
   }
 
@@ -579,6 +956,16 @@
     enabledLabel.appendChild(enabledInput);
     enabledLabel.appendChild(enabledText);
 
+    const playNextLabel = document.createElement('label');
+    playNextLabel.className = 'yu-row';
+    const playNextInput = document.createElement('input');
+    playNextInput.type = 'checkbox';
+    playNextInput.id = 'yout-ube-userscript-playnext';
+    const playNextText = document.createElement('span');
+    playNextText.textContent = 'Play next videos instead of looping one video';
+    playNextLabel.appendChild(playNextInput);
+    playNextLabel.appendChild(playNextText);
+
     const backgroundLabel = document.createElement('label');
     backgroundLabel.className = 'yu-row';
     const backgroundInput = document.createElement('input');
@@ -602,6 +989,7 @@
 
     panel.appendChild(head);
     panel.appendChild(enabledLabel);
+    panel.appendChild(playNextLabel);
     panel.appendChild(backgroundLabel);
     panel.appendChild(note);
     panel.appendChild(donate);
@@ -627,6 +1015,12 @@
       settings.enabled = enabledInput.checked;
       applyEnabledState(settings.enabled);
       writeSetting('enabled', settings.enabled);
+    });
+
+    playNextInput.addEventListener('change', function onPlayNextChange() {
+      settings.playNext = playNextInput.checked;
+      refreshAnchors();
+      writeSetting('playNext', settings.playNext);
     });
 
     backgroundInput.addEventListener('change', function onBackgroundChange() {
@@ -661,9 +1055,10 @@
   function loadInitialSettings() {
     Promise.all([
       readSetting('enabled', DEFAULT_SETTINGS.enabled),
-      readSetting('openInBackground', DEFAULT_SETTINGS.openInBackground)
+      readSetting('openInBackground', DEFAULT_SETTINGS.openInBackground),
+      readSetting('playNext', DEFAULT_SETTINGS.playNext)
     ]).then(function onLoaded(values) {
-      settings = normalizeSettings({ enabled: values[0], openInBackground: values[1] });
+      settings = normalizeSettings({ enabled: values[0], openInBackground: values[1], playNext: values[2] });
       applyEnabledState(settings.enabled);
       updateUi();
     });

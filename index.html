@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Yout-ube Redirect — Open YouTube links on yout-ube.com</title>
-  <meta name="description" content="A free Chrome extension that opens YouTube video and playlist links on yout-ube.com in a new tab. Includes on/off and background-tab controls.">
+  <title>Yout-ube Redirect — Open YouTube links with auto-next playback</title>
+  <meta name="description" content="A free Chrome extension that opens YouTube links in a new tab. Plays related videos after a video ends and keeps playlists in order.">
   <meta property="og:title" content="Yout-ube Redirect">
-  <meta property="og:description" content="Open YouTube video and playlist links on yout-ube.com in a new tab. Includes on/off and background-tab controls.">
+  <meta property="og:description" content="Open YouTube links in a new tab. Plays related videos after a video ends and keeps playlists in order.">
   <meta property="og:type" content="website">
   <link rel="icon" type="image/png" href="icons/icon32.png">
   <link rel="stylesheet" href="home.css">
@@ -32,8 +32,8 @@
       <div class="wrap hero-grid">
         <div class="hero-copy">
           <p class="eyebrow">YOUT-UBE REDIRECT</p>
-          <h1>Open YouTube links on <span>yout-ube.com</span> in a new tab.</h1>
-          <p class="lead">A small, free Chrome extension that saves the manual edit. Click a YouTube video or playlist link and it opens on yout-ube.com while your YouTube tab stays where it is.</p>
+          <h1>Open YouTube links in a new tab. <span>No single-video loop.</span></h1>
+          <p class="lead">A small, free Chrome extension. Click a YouTube video or playlist link and it opens in a new tab. A single video plays related videos after it ends, and playlists play in order. Your YouTube tab stays where it is.</p>
           <div class="actions">
             <!-- Replace the GitHub link with the Chrome Web Store URL when the listing is live. -->
             <a class="btn primary" href="https://github.com/Mattjhagen/yout-ube">View on GitHub</a>
@@ -55,15 +55,15 @@
         <div class="cards">
           <article class="card">
             <h3>Click a link</h3>
-            <p>On youtube.com, click a video, playlist, Shorts or live link. The extension rewrites it to the matching yout-ube.com address and opens it in a new tab.</p>
+            <p>On youtube.com, click a video, playlist, Shorts or live link. The extension opens it in a new tab and keeps playlist lists in order.</p>
           </article>
           <article class="card">
-            <h3>Choose the tab behavior</h3>
-            <p>Open the yout-ube.com page in front of YouTube or in a background tab. A single switch returns every link to normal YouTube behavior.</p>
+            <h3>Play next, not one video all night</h3>
+            <p>A single video plays related videos after it ends. Playlists play in order and repeat as a list. Turn Play next off to use yout-ube.com's original single-video loop.</p>
           </article>
           <article class="card">
             <h3>Keep your place</h3>
-            <p>Your YouTube tab stays open where it is. Playlist and timestamp parameters like list, index, t and si are kept.</p>
+            <p>Your YouTube tab stays open where it is. Choose a new tab or a background tab, and turn redirects off at any time.</p>
           </article>
         </div>
       </div>
@@ -74,11 +74,11 @@
         <div>
           <p class="eyebrow">PRIVACY</p>
           <h2>No accounts. No analytics. No ads.</h2>
-          <p>The extension stores two settings, on/off and tab preference, using Chrome's sync storage. It runs only on youtube.com pages and does not send data to the developer.</p>
+          <p>The extension stores three settings: on/off, Play next and tab preference. It uses Chrome's sync storage, runs only on youtube.com pages, and does not send data to the developer. To find related videos, it may request a YouTube watch page from youtube.com.</p>
           <p><a class="inline-link" href="privacy.html">Read the full privacy policy →</a></p>
         </div>
         <div class="note-card">
-          <p>Yout-ube Redirect is independent. It is not affiliated with YouTube or yout-ube.com. Video and playlist links open on yout-ube.com, a third-party site; ad-free playback depends on that site and YouTube.</p>
+          <p>Yout-ube Redirect is independent. It is not affiliated with YouTube or yout-ube.com. With Play next on, links open YouTube's privacy-enhanced embed at youtube-nocookie.com. With it off, links open yout-ube.com, a third-party site. Whether a video plays without ads depends on YouTube.</p>
         </div>
       </div>
     </section>

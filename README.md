@@ -1,6 +1,6 @@
 # Yout-ube Redirect
 
-A small browser extension (Manifest V3) for Chrome and Safari that turns YouTube video and playlist links on `youtube.com` into [yout-ube.com](https://www.yout-ube.com/) links. When you click one, it opens in a new tab and leaves your YouTube tab where it is.
+A small browser extension (Manifest V3) for Chrome and Safari that opens YouTube video and playlist links in a new tab. By default, a single video plays related videos after it ends, and playlists play in order and repeat as a list. It does not loop one video all night. You can turn this off to use yout-ube.com's original single-video loop.
 
 After installation, a welcome page opens with a short setup guide and an optional Venmo donation link. The donation link is also in the toolbar popup.
 
@@ -9,6 +9,7 @@ After installation, a welcome page opens with a short setup guide and an optiona
 Click the extension icon in Chrome's toolbar (or in Safari's toolbar or menu) to open its settings:
 
 - **Redirect YouTube links** — turn the extension on or off. When it is off, YouTube links stay on YouTube. Existing links on open YouTube tabs are restored right away.
+- **Play next video** — when on (default), a single video plays related videos after it ends. A playlist plays in order and repeats as a list. When off, the link goes to yout-ube.com and loops the same video, as before.
 - **Open clicked links in** — choose **New tab** (opens in front of YouTube) or **Background tab** (opens behind your YouTube tab).
 - **Donate via Venmo** — opens [account.venmo.com/u/mattjhagen](https://account.venmo.com/u/mattjhagen) in a new tab. Donations are optional.
 
@@ -18,25 +19,29 @@ Settings save automatically and sync through Chrome when you are signed in. In S
 
 Yout-ube Redirect is free. If you want to support it, you can send a donation through Venmo: [account.venmo.com/u/mattjhagen](https://account.venmo.com/u/mattjhagen). Donations are optional and do not unlock any extra features.
 
-## What it converts
+## What it opens
+
+With **Play next video** on (default), the extension opens YouTube's privacy-enhanced embed directly. This is the same player that yout-ube.com sends you to, but the extension controls the loop and playlist settings.
 
 | Link on `youtube.com` | Opens as |
 | --- | --- |
-| `https://www.youtube.com/watch?v=ID` | `https://www.yout-ube.com/watch?v=ID` |
-| `https://www.youtube.com/watch?v=ID&list=PL...` | `https://www.yout-ube.com/watch?v=ID&list=PL...` |
-| `https://www.youtube.com/playlist?list=PL...` | `https://www.yout-ube.com/embed/videoseries?list=PL...` |
-| `https://www.youtube.com/shorts/ID` | `https://www.yout-ube.com/shorts/ID` |
-| `https://www.youtube.com/live/ID` | `https://www.yout-ube.com/live/ID` |
-| `https://www.youtube.com/embed/ID` | `https://www.yout-ube.com/embed/ID` |
-| `https://youtu.be/ID` | `https://www.yout-ube.com/watch?v=ID` |
+| `https://www.youtube.com/watch?v=ID` | `https://www.youtube-nocookie.com/embed/ID` with a queue of related videos; the whole queue repeats |
+| `https://www.youtube.com/watch?v=ID&list=PL...` | `https://www.youtube-nocookie.com/embed/ID?list=PL...` starting at that video; the whole playlist repeats |
+| `https://www.youtube.com/playlist?list=PL...` | `https://www.youtube-nocookie.com/embed/videoseries?list=PL...`; the whole playlist repeats |
+| `https://www.youtube.com/shorts/ID` | `https://www.youtube-nocookie.com/embed/ID` with related videos when available |
+| `https://www.youtube.com/live/ID` | `https://www.youtube-nocookie.com/embed/ID` with related videos when available |
+| `https://www.youtube.com/embed/ID` | `https://www.youtube-nocookie.com/embed/ID` with related videos when available |
+| `https://youtu.be/ID` | `https://www.youtube-nocookie.com/embed/ID` with related videos when available |
 
-Links on `m.youtube.com` and `music.youtube.com` use the same rules. Query strings such as `list`, `index`, `t` and `si` are kept.
+If YouTube returns no related videos for a single video, the embed uses `loop=0`, so the video does not repeat.
 
-Playlist links use yout-ube's `/embed/videoseries?list=...` path because yout-ube redirects its `/playlist` path to its home page.
+With **Play next video** off, links open on `https://www.yout-ube.com/` with the old behavior.
 
-Other YouTube pages (home, search, channels, subscriptions and so on) stay on YouTube, because yout-ube.com only serves video and playlist pages. Links inside the video player itself (end screens, cards, the Share button) are controlled by YouTube's player and are not changed.
+Links on `m.youtube.com` and `music.youtube.com` use the same rules. Playlist IDs are kept for videos inside a playlist.
 
-The extension rewrites links already on the page and keeps watching for links YouTube adds later. On click it opens the yout-ube.com URL in a new tab. Because the link itself is rewritten, middle-click, Ctrl/Cmd-click, keyboard activation and "Open link in new tab" from the context menu also go to yout-ube.com.
+Other YouTube pages (home, search, channels, subscriptions and so on) stay on YouTube. Links inside the video player itself (end screens, cards, the Share button) are controlled by YouTube's player and are not changed.
+
+The extension rewrites links already on the page and keeps watching for links YouTube adds later. On click it opens the target in a new tab. For a single video with Play next on, it first reads YouTube's watch page for related video IDs, then opens the full queue. Because the link itself is rewritten, middle-click, Ctrl/Cmd-click, keyboard activation and "Open link in new tab" also work, but a middle-click on a single video opens the no-loop single-video embed without the extra related queue.
 
 ## Install in Chrome
 
@@ -44,13 +49,13 @@ The extension rewrites links already on the page and keeps watching for links Yo
 2. Open `chrome://extensions`.
 3. Turn on **Developer mode** (top right).
 4. Click **Load unpacked** and choose this folder (the one that contains `manifest.json`).
-5. Open `https://www.youtube.com/` and click a video or playlist. It opens on `https://www.yout-ube.com/` in a new tab.
+5. Open `https://www.youtube.com/` and click a video or playlist. It opens in a new tab. On a single video, related videos play after it ends.
 
 After changing the extension files, click the reload button on the extension card in `chrome://extensions`, then refresh any open YouTube tabs. After loading a newer version over an older copy, reload the extension and refresh YouTube tabs so the new toolbar button and settings take effect.
 
 ## Safari without an Apple Developer account
 
-The free option is a userscript for the **Userscripts** app on Safari (iPhone, iPad and Mac). It needs no Apple Developer Program membership and no Mac. It has the same redirect, on/off and background-tab controls in a small red **▶** panel on YouTube.
+The free option is a userscript for the **Userscripts** app on Safari (iPhone, iPad and Mac). It needs no Apple Developer Program membership and no Mac. It has the same redirect, Play next, on/off and background-tab controls in a small red **▶** panel on YouTube.
 
 1. Install [Userscripts](https://apps.apple.com/us/app/userscripts/id1463298887) from the App Store.
 2. Enable it in Settings → Safari → Extensions and allow it on `youtube.com`.
@@ -63,7 +68,7 @@ See [userscript/README.md](userscript/README.md) for the full steps.
 The `safari/` folder contains a Safari Web Extension build with the same features. Apple's Safari Web Extension Packager in App Store Connect builds the iPhone app in the cloud, so you do not need a Mac. You need an Apple Developer Program membership ($99/year).
 
 1. Create an iOS app record in App Store Connect.
-2. In **Users and Access** → **Xcode Cloud** → **Safari Web Extension Packager**, upload `safari/yout-ube-redirect-safari-1.2.0.zip`.
+2. In **Users and Access** → **Xcode Cloud** → **Safari Web Extension Packager**, upload `safari/yout-ube-redirect-safari-1.3.0.zip`.
 3. Install the build through TestFlight on your iPhone.
 4. Enable the extension in Settings → Safari → Extensions, allow it on `youtube.com`, then open its popup from Safari's toolbar or menu.
 
@@ -72,18 +77,19 @@ See [safari/README.md](safari/README.md) for the full steps and notes.
 ## Permissions and privacy
 
 - Site access: the content script only runs on `youtube.com` pages, as declared in `manifest.json`.
-- `storage`: saves the on/off and tab settings in `chrome.storage.sync`. If you are signed in to Chrome, Chrome syncs these settings with your account. They are not sent to the developer.
+- `storage`: saves the on/off, Play next and tab settings in `chrome.storage.sync`. If you are signed in to Chrome, Chrome syncs these settings with your account. They are not sent to the developer.
+- To find related videos, the content script may request a YouTube watch page from `youtube.com`. The request goes to YouTube, not to the developer.
 - The extension collects no data.
-- It does not host videos or block ads itself. It only sends you to yout-ube.com, a third-party site that is not affiliated with this extension. Whether a video plays without ads depends on yout-ube.com and YouTube.
+- It does not host videos or block ads itself. With Play next on, it opens YouTube's privacy-enhanced embed at `youtube-nocookie.com`; with it off, it opens `yout-ube.com`, a third-party site that is not affiliated with this extension. Whether a video plays without ads depends on YouTube.
 
 Read the full [privacy policy](https://yout-ube.mattjhagen.xyz/privacy.html) (source: [PRIVACY.md](PRIVACY.md)).
 
 ## Files
 
 - `manifest.json` — extension manifest (Manifest V3), toolbar button, popup, storage permission and content script.
-- `content.js` — URL conversion, link rewriting, click handling and on/off support. Has no dependencies.
-- `background.js` — service worker that opens the welcome page after install and opens yout-ube.com tabs in front or in the background.
-- `popup.html`, `popup.css`, `popup.js` — toolbar settings popup with the Venmo donation link.
+- `content.js` — URL conversion, related-video parsing, link rewriting, click handling and on/off support. Has no dependencies.
+- `background.js` — service worker that opens the welcome page after install and opens target tabs in front or in the background.
+- `popup.html`, `popup.css`, `popup.js` — toolbar settings popup with the Play next switch and Venmo donation link.
 - `welcome.html`, `welcome.css` — page shown once after installation.
 - `PRIVACY.md` — privacy policy.
 - `privacy.html`, `privacy.css` — GitHub Pages privacy policy page at <https://yout-ube.mattjhagen.xyz/privacy.html>.

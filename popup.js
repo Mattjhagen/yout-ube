@@ -1,8 +1,9 @@
 'use strict';
 
 (function initPopup() {
-  const DEFAULT_SETTINGS = Object.freeze({ enabled: true, openInBackground: false });
+  const DEFAULT_SETTINGS = Object.freeze({ enabled: true, openInBackground: false, playNext: true });
   const enabledInput = document.getElementById('enabled');
+  const playNextInput = document.getElementById('playNext');
   const newTabInput = document.getElementById('newTab');
   const backgroundTabInput = document.getElementById('backgroundTab');
   const destinationOptions = document.getElementById('destinationOptions');
@@ -15,18 +16,20 @@
     const value = stored || {};
     return {
       enabled: value.enabled !== false,
-      openInBackground: value.openInBackground === true
+      openInBackground: value.openInBackground === true,
+      playNext: value.playNext !== false
     };
   }
 
   function render(settings) {
     enabledInput.checked = settings.enabled;
+    playNextInput.checked = settings.playNext;
     newTabInput.checked = !settings.openInBackground;
     backgroundTabInput.checked = settings.openInBackground;
     destinationOptions.disabled = !settings.enabled;
 
     enabledHelp.textContent = settings.enabled
-      ? 'Videos and playlists open on yout-ube.com.'
+      ? 'Videos and playlists open in a new tab.'
       : 'YouTube links stay on YouTube while this is off.';
 
     const options = document.querySelectorAll('.option');
@@ -39,7 +42,8 @@
   function readForm() {
     return {
       enabled: enabledInput.checked,
-      openInBackground: backgroundTabInput.checked
+      openInBackground: backgroundTabInput.checked,
+      playNext: playNextInput.checked
     };
   }
 
@@ -80,6 +84,7 @@
   }
 
   enabledInput.addEventListener('change', saveSettings);
+  playNextInput.addEventListener('change', saveSettings);
   newTabInput.addEventListener('change', saveSettings);
   backgroundTabInput.addEventListener('change', saveSettings);
 

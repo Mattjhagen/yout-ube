@@ -1,20 +1,20 @@
 # Privacy Policy — Yout-ube Redirect
 
-Last updated: December 16, 2026
+Last updated: December 22, 2026
 
 Yout-ube Redirect does not collect, store, sell, or share personal information. It has no analytics, no advertising, no accounts, and no remote code.
 
 ## Settings
 
-The extension saves two settings: whether redirects are on or off, and whether links open in a new tab or a background tab. These settings are stored with `chrome.storage.sync`. If you are signed in to Chrome, Google syncs them across your signed-in browsers under your Google account. The developer cannot read them.
+The extension saves three settings: whether redirects are on or off, whether links open in a new tab or a background tab, and whether single videos play related videos instead of looping. These settings are stored with `chrome.storage.sync`. If you are signed in to Chrome, Google syncs them across your signed-in browsers under your Google account. The developer cannot read them. In Safari, settings stay on that device.
 
 ## YouTube pages
 
-A content script runs only on `youtube.com` pages. It reads link addresses on the page to find YouTube videos and playlists, rewrites those links to `yout-ube.com`, and opens them in a new tab when you click them. It does not collect page content, browsing history, or personal information, and it does not send data to the developer.
+A content script runs only on `youtube.com` pages. It reads link addresses on the page to find YouTube videos and playlists, rewrites those links, and opens them in a new tab when you click them. When Play next video is on, it may request a YouTube watch page to read the IDs of related videos. That request goes to YouTube. It does not collect page content, browsing history, or personal information, and it does not send data to the developer.
 
 ## Other sites
 
-When you click a video or playlist link, the extension opens `yout-ube.com`. When you click a donation link, the extension opens `account.venmo.com`. Those sites are operated by third parties and have their own privacy policies. The extension does not send them any data beyond the normal web request your browser makes when it opens a page.
+When you click a video or playlist link with Play next video on, the extension opens YouTube's privacy-enhanced embed at `youtube-nocookie.com`. With Play next video off, it opens `yout-ube.com`. When you click a donation link, the extension opens `account.venmo.com`. Those sites are operated by third parties and have their own privacy policies. The extension does not send them any data beyond the normal web request your browser makes when it opens a page.
 
 ## Changes
 

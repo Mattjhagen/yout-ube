@@ -13,7 +13,7 @@
       <img class="app-icon" src="icons/icon48.png" width="44" height="44" alt="">
       <div>
         <h1>Yout-ube Redirect</h1>
-        <p class="subtitle">Open YouTube videos on yout-ube.com</p>
+        <p class="subtitle">Open YouTube links in a new tab</p>
       </div>
     </header>
 
@@ -21,10 +21,21 @@
       <div class="setting-row">
         <div class="setting-copy">
           <label class="setting-title" for="enabled">Redirect YouTube links</label>
-          <p class="setting-help" id="enabledHelp">Videos and playlists open on yout-ube.com.</p>
+          <p class="setting-help" id="enabledHelp">Videos and playlists open in a new tab.</p>
         </div>
         <label class="switch">
           <input id="enabled" type="checkbox" role="switch" aria-label="Redirect YouTube links" checked>
+          <span class="switch-track" aria-hidden="true"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-copy">
+          <label class="setting-title" for="playNext">Play next video</label>
+          <p class="setting-help">After a video ends, play related videos. Playlists play in order and repeat as a list.</p>
+        </div>
+        <label class="switch">
+          <input id="playNext" type="checkbox" role="switch" aria-label="Play next video instead of looping one video" checked>
           <span class="switch-track" aria-hidden="true"></span>
         </label>
       </div>
