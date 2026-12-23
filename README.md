@@ -17,7 +17,9 @@ Settings save automatically and sync through Chrome when you are signed in. In S
 
 ## Queue
 
-Each video card on `youtube.com` shows a small **+ Queue** button in the top-left corner of its thumbnail. Click it to add the video to your queue. The button changes to **✓ Queued**. Click it again to remove the video.
+Each video and playlist card on `youtube.com`, `m.youtube.com` and `music.youtube.com` shows a small **+ Queue** button in the top-left corner of its thumbnail. Click it to add the video to your queue. The button changes to **✓ Queued**. Click it again to remove the video.
+
+On a playlist card, **+ Queue** reads the playlist page from YouTube and adds its videos to your queue in order, up to the 50-video queue limit. Click **✓ Queued** on the playlist again to remove the videos from that playlist.
 
 Open the extension popup to see your queue. You can remove single videos, click **Clear** to empty the queue, or click **Play queue** to play all queued videos in order and repeat the list. The queue is saved on this device with local browser storage, not synced to other devices.
 
@@ -74,7 +76,7 @@ See [userscript/README.md](userscript/README.md) for the full steps.
 The `safari/` folder contains a Safari Web Extension build with the same features. Apple's Safari Web Extension Packager in App Store Connect builds the iPhone app in the cloud, so you do not need a Mac. You need an Apple Developer Program membership ($99/year).
 
 1. Create an iOS app record in App Store Connect.
-2. In **Users and Access** → **Xcode Cloud** → **Safari Web Extension Packager**, upload `safari/yout-ube-redirect-safari-1.4.0.zip`.
+2. In **Users and Access** → **Xcode Cloud** → **Safari Web Extension Packager**, upload `safari/yout-ube-redirect-safari-1.5.0.zip`.
 3. Install the build through TestFlight on your iPhone.
 4. Enable the extension in Settings → Safari → Extensions, allow it on `youtube.com`, then open its popup from Safari's toolbar or menu.
 

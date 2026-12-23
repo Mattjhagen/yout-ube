@@ -4,11 +4,11 @@ This folder is the Safari Web Extension build of Yout-ube Redirect. It has the s
 
 - Opens YouTube video and playlist links in a new tab.
 - Plays related videos after a single video ends, and plays playlists in order. With Play next video off, it uses yout-ube.com's original single-video loop.
-- On/off switch, Play next switch, queue list and foreground/background tab setting in the popup. Each video card on YouTube also has a + Queue button.
+- On/off switch, Play next switch, queue list and foreground/background tab setting in the popup. Each video and playlist card on YouTube also has a + Queue button. A playlist adds its videos in order.
 - One-time welcome page with the Venmo donation link.
 - No data collection.
 
-The upload package is `yout-ube-redirect-safari-1.4.0.zip`. It contains the full extension with `manifest.json` at the root.
+The upload package is `yout-ube-redirect-safari-1.5.0.zip`. It contains the full extension with `manifest.json` at the root.
 
 **No Apple Developer account?** Use the free userscript version in [../userscript/](../userscript/). It works in Safari on iPhone, iPad and Mac with the free Userscripts app and needs no Mac or paid account.
 
@@ -38,7 +38,7 @@ If you do not have a paid Apple Developer account, the free alternative needs a 
 
 1. In App Store Connect, open **Users and Access**. If you do not see it, click **More (...)** to show it.
 2. Open the **Xcode Cloud** tab, select **Safari Web Extension Packager**, and click **Upload**.
-3. Upload `yout-ube-redirect-safari-1.4.0.zip` from this folder. If the uploader asks for individual files instead, select all files in this folder except the zip and this README (`manifest.json`, the `.js`/`.html`/`.css` files, and the `icons` folder).
+3. Upload `yout-ube-redirect-safari-1.5.0.zip` from this folder. If the uploader asks for individual files instead, select all files in this folder except the zip and this README (`manifest.json`, the `.js`/`.html`/`.css` files, and the `icons` folder).
 4. Wait for packaging to finish. You can watch the status in the Xcode Cloud tab. Packaging uses the 25 hours per month of Xcode Cloud included with the Apple Developer Program.
 5. Review any compatibility warnings Apple reports. The packager assembles the iOS app and extension for you.
 
@@ -71,14 +71,14 @@ TestFlight builds expire after 90 days. To keep using the extension after that, 
 - `manifest.json` — Safari Manifest V3 manifest (background scripts, popup, storage, YouTube content script, 512px icon).
 - `background.js`, `content.js`, `popup.html`, `popup.css`, `popup.js`, `welcome.html`, `welcome.css` — same runtime files as the Chrome extension.
 - `icons/` — Safari icon sizes: 16, 19, 32, 38, 48, 96, 128, 256 and 512 px.
-- `yout-ube-redirect-safari-1.4.0.zip` — upload package for the Safari Web Extension Packager.
+- `yout-ube-redirect-safari-1.5.0.zip` — upload package for the Safari Web Extension Packager.
 
 ## Rebuild the upload zip
 
 From this folder:
 
 ```sh
-zip -q -r -D -X yout-ube-redirect-safari-1.4.0.zip \
+zip -q -r -D -X yout-ube-redirect-safari-1.5.0.zip \
   manifest.json background.js content.js popup.html popup.css popup.js \
   welcome.html welcome.css icons
 ```

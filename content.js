@@ -16,9 +16,11 @@
   const YOUTUBE_DOMAIN = /(^|\.)youtube\.com$/i;
   const YOUTU_BE_DOMAIN = /^(www\.)?youtu\.be$/i;
   const VIDEO_ID = /^[A-Za-z0-9_-]+$/;
+  const LIST_ID = /^[A-Za-z0-9_-]+$/;
   const MAX_REDIRECT_DEPTH = 2;
   const RELATED_LIMIT = 20;
   const RELATED_TIMEOUT_MS = 2500;
+  const PLAYLIST_TIMEOUT_MS = 6000;
   const QUEUE_LIMIT = 50;
   const CARD_SELECTOR = [
     'ytd-rich-item-renderer',
@@ -275,7 +277,10 @@
       }
       if (duplicate) continue;
       const rawTitle = item && typeof item === 'object' && typeof item.title === 'string' ? item.title : '';
-      items.push({ id: id, title: rawTitle.replace(/\s+/g, ' ').trim().slice(0, 140) || 'Video' });
+      const entry = { id: id, title: rawTitle.replace(/\s+/g, ' ').trim().slice(0, 140) || 'Video' };
+      const rawList = item && typeof item === 'object' && typeof item.list === 'string' ? item.list : '';
+      if (LIST_ID.test(rawList)) entry.list = rawList;
+      items.push(entry);
     }
     return items;
   }
@@ -421,6 +426,76 @@
     return extractJsonObject(html, 'ytInitialData');
   }
 
+  function textFromRuns(value) {
+    if (!value || typeof value !== 'object') return '';
+    if (typeof value.simpleText === 'string') return value.simpleText;
+    if (!Array.isArray(value.runs)) return '';
+    let text = '';
+    for (let i = 0; i < value.runs.length; i += 1) {
+      const run = value.runs[i];
+      if (run && typeof run.text === 'string') text += run.text;
+    }
+    return text;
+  }
+
+  function extractPlaylistVideos(html, limit) {
+    if (typeof html !== 'string' || !html) return [];
+    const max = typeof limit === 'number' ? limit : QUEUE_LIMIT;
+    const items = [];
+
+    function add(id, title) {
+      if (items.length >= max) return;
+      if (typeof id !== 'string' || !VIDEO_ID.test(id)) return;
+      for (let i = 0; i < items.length; i += 1) {
+        if (items[i].id === id) return;
+      }
+      const clean = typeof title === 'string' ? title.replace(/\s+/g, ' ').trim().slice(0, 140) : '';
+      items.push({ id: id, title: clean || 'Video' });
+    }
+
+    const data = extractInitialData(html);
+    if (!data) return items;
+
+    function walk(node) {
+      if (!node || typeof node !== 'object' || items.length >= max) return;
+
+      if (Array.isArray(node)) {
+        for (let i = 0; i < node.length && items.length < max; i += 1) {
+          walk(node[i]);
+        }
+        return;
+      }
+
+      if (node.lockupViewModel) {
+        const lockup = node.lockupViewModel;
+        if (lockup.contentType === 'LOCKUP_CONTENT_TYPE_VIDEO') {
+          let title = '';
+          try {
+            title = lockup.metadata.lockupMetadataViewModel.title.content;
+          } catch (error) {
+            title = '';
+          }
+          add(lockup.contentId, title);
+        }
+        return;
+      }
+
+      if (node.playlistVideoRenderer) {
+        const renderer = node.playlistVideoRenderer;
+        add(renderer.videoId, textFromRuns(renderer.title));
+        return;
+      }
+
+      const keys = Object.keys(node);
+      for (let k = 0; k < keys.length && items.length < max; k += 1) {
+        walk(node[keys[k]]);
+      }
+    }
+
+    walk(data);
+    return items;
+  }
+
   function extractRelatedVideoIds(html, currentId, limit) {
     if (typeof html !== 'string' || !html) return [];
     const max = typeof limit === 'number' ? limit : RELATED_LIMIT;
@@ -462,6 +537,7 @@
       targetUrl: targetUrl,
       extractInitialData: extractInitialData,
       extractRelatedVideoIds: extractRelatedVideoIds,
+      extractPlaylistVideos: extractPlaylistVideos,
       normalizeSettings: normalizeSettings,
       normalizeQueue: normalizeQueue,
       queuePlayUrl: queuePlayUrl,
@@ -479,6 +555,7 @@
   // when redirects are turned off or YouTube reuses the element for another link.
   const rewrittenAnchors = new WeakMap();
   const relatedCache = new Map();
+  const playlistCache = new Map();
   let observer = null;
   let active = false;
   let queue = [];
@@ -610,15 +687,32 @@
     return false;
   }
 
+  function isPlaylistQueued(listId) {
+    for (let i = 0; i < queue.length; i += 1) {
+      if (queue[i].list === listId) return true;
+    }
+    return false;
+  }
+
   function updateQueueButton(button) {
     if (!button) return;
-    const videoId = button.getAttribute('data-yout-ube-queue-id') || '';
-    const queued = isQueued(videoId);
+    const id = button.getAttribute('data-yout-ube-queue-id') || '';
+    const kind = button.getAttribute('data-yout-ube-kind') || 'video';
+    if (button.getAttribute('data-yout-ube-busy') === '1') {
+      button.textContent = 'Adding...';
+      button.disabled = true;
+      return;
+    }
+    button.disabled = false;
+    const queued = kind === 'playlist' ? isPlaylistQueued(id) : isQueued(id);
     button.textContent = queued ? '\u2713 Queued' : '+ Queue';
     button.classList.toggle('queued', queued);
     button.setAttribute('aria-pressed', queued ? 'true' : 'false');
-    button.setAttribute('aria-label', queued ? 'Remove from queue' : 'Add to queue');
-    button.title = queued ? 'Remove from queue' : 'Add to queue';
+    const action = kind === 'playlist'
+      ? (queued ? 'Remove playlist from queue' : 'Add playlist to queue')
+      : (queued ? 'Remove from queue' : 'Add to queue');
+    button.setAttribute('aria-label', action);
+    button.title = action;
   }
 
   function refreshQueueButtons() {
@@ -652,6 +746,89 @@
     }
     saveQueue();
     refreshQueueButtons();
+  }
+
+  function fetchPlaylistVideos(listId) {
+    if (typeof listId !== 'string' || !LIST_ID.test(listId)) return Promise.resolve([]);
+    if (playlistCache.has(listId)) return Promise.resolve(playlistCache.get(listId));
+
+    let controller = null;
+    let timer = null;
+    if (typeof AbortController !== 'undefined') {
+      controller = new AbortController();
+      timer = setTimeout(function abortPlaylistFetch() {
+        controller.abort();
+      }, PLAYLIST_TIMEOUT_MS);
+    }
+
+    const options = {
+      credentials: 'same-origin',
+      headers: { Accept: 'text/html' }
+    };
+    if (controller) options.signal = controller.signal;
+
+    return fetch('/playlist?list=' + encodeURIComponent(listId) + '&hl=en', options)
+      .then(function readPlaylist(response) {
+        if (!response.ok) throw new Error('YouTube playlist request failed');
+        return response.text();
+      })
+      .then(function parsePlaylist(html) {
+        const videos = extractPlaylistVideos(html, QUEUE_LIMIT);
+        if (videos.length > 0) playlistCache.set(listId, videos);
+        return videos;
+      })
+      .catch(function onPlaylistFetchError() {
+        return [];
+      })
+      .then(function finishPlaylist(videos) {
+        if (timer) clearTimeout(timer);
+        return videos;
+      });
+  }
+
+  function togglePlaylistQueue(listId, title, button) {
+    if (typeof listId !== 'string' || !LIST_ID.test(listId)) return;
+
+    if (isPlaylistQueued(listId)) {
+      const remaining = [];
+      for (let i = 0; i < queue.length; i += 1) {
+        if (queue[i].list !== listId) remaining.push(queue[i]);
+      }
+      queue = remaining;
+      saveQueue();
+      refreshQueueButtons();
+      return;
+    }
+
+    if (button) {
+      button.setAttribute('data-yout-ube-busy', '1');
+      updateQueueButton(button);
+    }
+
+    fetchPlaylistVideos(listId).then(function addPlaylist(videos) {
+      if (button) button.removeAttribute('data-yout-ube-busy');
+      if (!videos || videos.length === 0) {
+        if (button) {
+          button.disabled = true;
+          button.textContent = 'Could not add';
+          setTimeout(function resetQueueButton() {
+            if (button) {
+              button.disabled = false;
+              updateQueueButton(button);
+            }
+          }, 1800);
+        }
+        return;
+      }
+
+      for (let i = 0; i < videos.length && queue.length < QUEUE_LIMIT; i += 1) {
+        const video = videos[i];
+        if (isQueued(video.id)) continue;
+        queue.push({ id: video.id, title: video.title || 'Video', list: listId });
+      }
+      saveQueue();
+      refreshQueueButtons();
+    });
   }
 
   function cleanCardTitle(text) {
@@ -702,7 +879,7 @@
       const state = rewrittenAnchors.get(anchors[i]);
       const sourceHref = state && href === state.href ? state.originalHref : href;
       const candidate = sourceHref === null ? null : resolveLink(sourceHref, pageBase());
-      if (candidate && candidate.type === 'video') {
+      if (candidate && (candidate.type === 'video' || candidate.type === 'playlist')) {
         anchor = anchors[i];
         link = candidate;
         break;
@@ -710,12 +887,15 @@
     }
     if (!anchor || !link) return;
 
+    const kind = link.type === 'playlist' ? 'playlist' : 'video';
+    const itemId = link.type === 'playlist' ? link.list : link.videoId;
     const title = cardTitle(card, anchor);
     let button = card.querySelector('.yout-ube-add-btn');
     if (button) {
       card.setAttribute('data-yout-ube-card', '1');
-      card.setAttribute('data-yout-ube-video', link.videoId);
-      button.setAttribute('data-yout-ube-queue-id', link.videoId);
+      card.setAttribute('data-yout-ube-video', itemId);
+      button.setAttribute('data-yout-ube-kind', kind);
+      button.setAttribute('data-yout-ube-queue-id', itemId);
       button.setAttribute('data-yout-ube-queue-title', title);
       updateQueueButton(button);
       return;
@@ -724,16 +904,23 @@
     button = document.createElement('button');
     button.type = 'button';
     button.className = 'yout-ube-add-btn';
-    button.setAttribute('data-yout-ube-queue-id', link.videoId);
+    button.setAttribute('data-yout-ube-kind', kind);
+    button.setAttribute('data-yout-ube-queue-id', itemId);
     button.setAttribute('data-yout-ube-queue-title', title);
     button.addEventListener('click', function onQueueButtonClick(event) {
       event.preventDefault();
       event.stopPropagation();
       if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
-      toggleQueue(button.getAttribute('data-yout-ube-queue-id'), button.getAttribute('data-yout-ube-queue-title'));
+      const id = button.getAttribute('data-yout-ube-queue-id');
+      const itemTitle = button.getAttribute('data-yout-ube-queue-title');
+      if (button.getAttribute('data-yout-ube-kind') === 'playlist') {
+        togglePlaylistQueue(id, itemTitle, button);
+      } else {
+        toggleQueue(id, itemTitle);
+      }
     }, true);
     card.setAttribute('data-yout-ube-card', '1');
-    card.setAttribute('data-yout-ube-video', link.videoId);
+    card.setAttribute('data-yout-ube-video', itemId);
     updateQueueButton(button);
     card.appendChild(button);
   }

@@ -1,10 +1,10 @@
-# Chrome Web Store Listing — Yout-ube Redirect 1.4.0
+# Chrome Web Store Listing — Yout-ube Redirect 1.5.0
 
 Use this file as the copy-and-paste guide for the Chrome Web Store Developer Dashboard at <https://chrome.google.com/webstore/devconsole>.
 
 ## Upload package
 
-- File: `store/yout-ube-redirect-1.4.0.zip`
+- File: `store/yout-ube-redirect-1.5.0.zip`
 - `manifest.json` is at the root of the zip.
 - Contains only runtime files: `manifest.json`, `background.js`, `content.js`, `popup.html`, `popup.css`, `popup.js`, `welcome.html`, `welcome.css`, and `icons/*`.
 
@@ -19,7 +19,7 @@ Use this file as the copy-and-paste guide for the Chrome Web Store Developer Das
 | Homepage URL (optional) | `https://yout-ube.mattjhagen.xyz/` |
 | Support URL | `https://github.com/Mattjhagen/yout-ube/issues` |
 | Store icon | Use `icons/icon128.png` from the package (128×128 PNG, 96×96 artwork with 16px transparent padding). Copy for reference: `store/assets/icon-128.png`. |
-| Screenshots | Upload in order: `store/screenshots/01-open-youtube-links.png`, `store/screenshots/02-settings-and-controls.png`, `store/screenshots/03-welcome-and-donation.png` (1280×800 RGB PNG, square corners). Update screenshot 02 so it shows the Play next switch and queue controls before submitting 1.4.0. |
+| Screenshots | Upload in order: `store/screenshots/01-open-youtube-links.png`, `store/screenshots/02-settings-and-controls.png`, `store/screenshots/03-welcome-and-donation.png` (1280×800 RGB PNG, square corners). Update screenshot 02 so it shows the Play next switch and queue controls before submitting 1.5.0. |
 | Small promo tile | `store/assets/promo-small-440x280.png` (440×280 RGB PNG). Optional but recommended for better placement. |
 | Marquee promo tile (optional) | `store/assets/marquee-1400x560.png` (1400×560 RGB PNG). |
 
@@ -32,7 +32,7 @@ Click a video or playlist on youtube.com and the extension opens the address in 
 
 Features
 • Play next video: after a single video ends, play related videos. Playlists keep their list and play in order.
-• Queue: click + Queue on video cards, then play your queued videos in order from the popup.
+• Queue: click + Queue on video or playlist cards, then play your queued videos in order from the popup. A playlist adds its videos in order.
 • Works with video, playlist, Shorts, live, embed and youtu.be links.
 • On/off switch: turn redirects off and YouTube links stay on YouTube; existing links on open tabs are restored right away.
 • New tab or background tab: pick where the player opens.
@@ -66,7 +66,7 @@ This extension is not affiliated with YouTube or yout-ube.com. With Play next vi
 Optional notes for reviewers:
 - A welcome page (`welcome.html`) opens once, only when `chrome.runtime.onInstalled` fires with `reason === "install"`.
 - The Venmo link (`https://account.venmo.com/u/mattjhagen`) is an optional donation link in the popup and on the welcome page. It opens in a new tab and is not tied to any feature or data collection.
-- The extension adds a + Queue button to video cards on youtube.com and saves the queue in local browser storage on the device. With Play next video on, it opens `https://yout-ube.mattjhagen.xyz/player.html?...`, a page that embeds `https://www.youtube-nocookie.com/embed/...` in an iframe. The page gives YouTube a valid referrer so the player does not show error 153. It uses a related-video queue for single videos and keeps playlist IDs for playlist links. With Play next video off, it opens `https://www.yout-ube.com/...` as in 1.2.0.
+- The extension adds a + Queue button to video and playlist cards on youtube.com and saves the queue in local browser storage on the device. To queue a playlist, it reads the public YouTube playlist page. With Play next video on, it opens `https://yout-ube.mattjhagen.xyz/player.html?...`, a page that embeds `https://www.youtube-nocookie.com/embed/...` in an iframe. The page gives YouTube a valid referrer so the player does not show error 153. It uses a related-video queue for single videos and keeps playlist IDs for playlist links. With Play next video off, it opens `https://www.yout-ube.com/...` as in 1.2.0.
 
 ## Distribution tab
 
@@ -82,7 +82,7 @@ Optional notes for reviewers:
    - 2-Step Verification is required on the Google account.
    - The account email cannot be changed later.
    - A new publisher can publish up to 2 extensions at a time.
-2. Click **Add new item** and upload `store/yout-ube-redirect-1.4.0.zip` (`manifest.json` at zip root).
+2. Click **Add new item** and upload `store/yout-ube-redirect-1.5.0.zip` (`manifest.json` at zip root).
 3. Fill or update the **Store listing** tab with the values above and upload the screenshots and promo tile.
 4. Fill the **Privacy practices** tab with the answers above.
 5. Set **Distribution** to Public and free.

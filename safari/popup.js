@@ -4,6 +4,7 @@
   const DEFAULT_SETTINGS = Object.freeze({ enabled: true, openInBackground: false, playNext: true });
   const PLAYER_PAGE_ORIGIN = 'https://yout-ube.mattjhagen.xyz';
   const VIDEO_ID = /^[A-Za-z0-9_-]+$/;
+  const LIST_ID = /^[A-Za-z0-9_-]+$/;
   const QUEUE_LIMIT = 50;
   const enabledInput = document.getElementById('enabled');
   const playNextInput = document.getElementById('playNext');
@@ -45,7 +46,10 @@
       }
       if (duplicate) continue;
       const rawTitle = item && typeof item === 'object' && typeof item.title === 'string' ? item.title : '';
-      items.push({ id: id, title: rawTitle.replace(/\s+/g, ' ').trim().slice(0, 140) || 'Video' });
+      const entry = { id: id, title: rawTitle.replace(/\s+/g, ' ').trim().slice(0, 140) || 'Video' };
+      const rawList = item && typeof item === 'object' && typeof item.list === 'string' ? item.list : '';
+      if (LIST_ID.test(rawList)) entry.list = rawList;
+      items.push(entry);
     }
     return items;
   }
