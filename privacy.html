@@ -26,7 +26,7 @@
       <p class="lead">Yout-ube Redirect does not collect, store, sell, or share personal information. It has no analytics, no advertising, no accounts, and no remote code.</p>
 
       <h2>Settings</h2>
-      <p>The extension saves three settings: whether redirects are on or off, whether links open in a new tab or a background tab, and whether single videos play related videos instead of looping. These settings are stored with <code>chrome.storage.sync</code>. If you are signed in to Chrome, Google syncs them across your signed-in browsers under your Google account. The developer cannot read them. In Safari, settings stay on that device.</p>
+      <p>The extension saves three settings: whether redirects are on or off, whether links open in a new tab or a background tab, and whether single videos play related videos instead of looping. It also saves your video queue on this device in local browser storage. These values are stored with <code>chrome.storage.sync</code> and <code>chrome.storage.local</code>. If you are signed in to Chrome, Google syncs them across your signed-in browsers under your Google account. The developer cannot read them. In Safari, settings stay on that device.</p>
 
       <h2>YouTube pages</h2>
       <p>A content script runs only on <code>youtube.com</code> pages. It reads link addresses on the page to find YouTube videos and playlists, rewrites those links, and opens them in a new tab when you click them. When Play next video is on, it may request a YouTube watch page to read the IDs of related videos. That request goes to YouTube. It does not collect page content, browsing history, or personal information, and it does not send data to the developer.</p>

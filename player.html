@@ -73,8 +73,12 @@
       var embedBase = null;
       if (ID_PATTERN.test(videoId)) {
         embedBase = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(videoId);
-      } else if (embedParams.has('list') || embedParams.has('playlist')) {
+      } else if (embedParams.has('list')) {
         embedBase = 'https://www.youtube-nocookie.com/embed/videoseries';
+      } else if (embedParams.has('playlist')) {
+        // YouTube plays a custom video list from a video path with playlist=ID,ID.
+        var firstId = embedParams.get('playlist').split(',')[0];
+        embedBase = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(firstId);
       }
 
       if (!embedBase) {

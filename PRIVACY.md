@@ -6,7 +6,7 @@ Yout-ube Redirect does not collect, store, sell, or share personal information. 
 
 ## Settings
 
-The extension saves three settings: whether redirects are on or off, whether links open in a new tab or a background tab, and whether single videos play related videos instead of looping. These settings are stored with `chrome.storage.sync`. If you are signed in to Chrome, Google syncs them across your signed-in browsers under your Google account. The developer cannot read them. In Safari, settings stay on that device.
+The extension saves three settings: whether redirects are on or off, whether links open in a new tab or a background tab, and whether single videos play related videos instead of looping. It also saves your video queue on this device in local browser storage. These values are stored with `chrome.storage.sync` and `chrome.storage.local`. If you are signed in to Chrome, Google syncs them across your signed-in browsers under your Google account. The developer cannot read them. In Safari, settings stay on that device.
 
 ## YouTube pages
 

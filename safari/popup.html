@@ -61,6 +61,18 @@
       </label>
     </fieldset>
 
+    <section class="card queue" aria-labelledby="queueHeading">
+      <div class="queue-head">
+        <div>
+          <h2 id="queueHeading">Queue</h2>
+          <p class="setting-help" id="queueCount">No videos queued. Tap + Queue on YouTube videos.</p>
+        </div>
+        <button type="button" class="queue-clear" id="clearQueue" disabled>Clear</button>
+      </div>
+      <ul class="queue-list" id="queueList" hidden></ul>
+      <button type="button" class="queue-play" id="playQueue" disabled>Play queue</button>
+    </section>
+
     <p class="status" id="status" role="status" aria-live="polite">Changes save automatically.</p>
 
     <a class="donate" href="https://account.venmo.com/u/mattjhagen" target="_blank" rel="noopener noreferrer" aria-label="Donate via Venmo (opens in a new tab)">

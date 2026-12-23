@@ -1,6 +1,6 @@
 # Yout-ube Redirect
 
-A small browser extension (Manifest V3) for Chrome and Safari that opens YouTube video and playlist links in a new tab. By default, a single video plays related videos after it ends, and playlists play in order and repeat as a list. It does not loop one video all night. You can turn this off to use yout-ube.com's original single-video loop.
+A small browser extension (Manifest V3) for Chrome and Safari that opens YouTube video and playlist links in a new tab. By default, a single video plays related videos after it ends, and playlists play in order and repeat as a list. It does not loop one video all night. You can turn this off to use yout-ube.com's original single-video loop. You can also add videos to your own queue with a **+ Queue** button on YouTube.
 
 After installation, a welcome page opens with a short setup guide and an optional Venmo donation link. The donation link is also in the toolbar popup.
 
@@ -14,6 +14,12 @@ Click the extension icon in Chrome's toolbar (or in Safari's toolbar or menu) to
 - **Donate via Venmo** — opens [account.venmo.com/u/mattjhagen](https://account.venmo.com/u/mattjhagen) in a new tab. Donations are optional.
 
 Settings save automatically and sync through Chrome when you are signed in. In Safari, settings stay on that device.
+
+## Queue
+
+Each video card on `youtube.com` shows a small **+ Queue** button in the top-left corner of its thumbnail. Click it to add the video to your queue. The button changes to **✓ Queued**. Click it again to remove the video.
+
+Open the extension popup to see your queue. You can remove single videos, click **Clear** to empty the queue, or click **Play queue** to play all queued videos in order and repeat the list. The queue is saved on this device with local browser storage, not synced to other devices.
 
 ## Donate
 
@@ -68,7 +74,7 @@ See [userscript/README.md](userscript/README.md) for the full steps.
 The `safari/` folder contains a Safari Web Extension build with the same features. Apple's Safari Web Extension Packager in App Store Connect builds the iPhone app in the cloud, so you do not need a Mac. You need an Apple Developer Program membership ($99/year).
 
 1. Create an iOS app record in App Store Connect.
-2. In **Users and Access** → **Xcode Cloud** → **Safari Web Extension Packager**, upload `safari/yout-ube-redirect-safari-1.3.1.zip`.
+2. In **Users and Access** → **Xcode Cloud** → **Safari Web Extension Packager**, upload `safari/yout-ube-redirect-safari-1.4.0.zip`.
 3. Install the build through TestFlight on your iPhone.
 4. Enable the extension in Settings → Safari → Extensions, allow it on `youtube.com`, then open its popup from Safari's toolbar or menu.
 
@@ -77,7 +83,7 @@ See [safari/README.md](safari/README.md) for the full steps and notes.
 ## Permissions and privacy
 
 - Site access: the content script only runs on `youtube.com` pages, as declared in `manifest.json`.
-- `storage`: saves the on/off, Play next and tab settings in `chrome.storage.sync`. If you are signed in to Chrome, Chrome syncs these settings with your account. They are not sent to the developer.
+- `storage`: saves the on/off, Play next and tab settings in `chrome.storage.sync`. If you are signed in to Chrome, Chrome syncs these settings with your account. The video queue is saved on this device in `chrome.storage.local`. These values are not sent to the developer.
 - To find related videos, the content script may request a YouTube watch page from `youtube.com`. The request goes to YouTube, not to the developer.
 - The extension collects no data.
 - It does not host videos or block ads itself. With Play next on, it opens the project's player page at `yout-ube.mattjhagen.xyz`, which embeds YouTube's privacy-enhanced player from `youtube-nocookie.com`; with it off, it opens `yout-ube.com`, a third-party site that is not affiliated with this extension. Whether a video plays without ads depends on YouTube.
@@ -89,7 +95,7 @@ Read the full [privacy policy](https://yout-ube.mattjhagen.xyz/privacy.html) (so
 - `manifest.json` — extension manifest (Manifest V3), toolbar button, popup, storage permission and content script.
 - `content.js` — URL conversion, related-video parsing, link rewriting, click handling and on/off support. Has no dependencies.
 - `background.js` — service worker that opens the welcome page after install and opens target tabs in front or in the background.
-- `popup.html`, `popup.css`, `popup.js` — toolbar settings popup with the Play next switch and Venmo donation link.
+- `popup.html`, `popup.css`, `popup.js` — toolbar settings popup with the Play next switch, queue list and Venmo donation link.
 - `welcome.html`, `welcome.css` — page shown once after installation.
 - `PRIVACY.md` — privacy policy.
 - `player.html` — player page at <https://yout-ube.mattjhagen.xyz/player.html>. It embeds the YouTube player in an iframe so YouTube gets a valid referrer.

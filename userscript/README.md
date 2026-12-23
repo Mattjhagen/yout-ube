@@ -6,8 +6,9 @@ It does the same job as the extension:
 
 - Opens YouTube video and playlist links in a new tab.
 - Plays related videos after a single video ends, so it does not loop one video all night. Playlists play in order and repeat as a list.
+- Adds a **+ Queue** button to video cards on YouTube. Use **Play queue** in the red **▶** panel to play your queued videos in order.
 - Opens clicked links in front or in the background.
-- Has an on/off switch, the Play next switch and a Venmo donation link in a small settings panel.
+- Has an on/off switch, the Play next switch, queue controls and a Venmo donation link in a small settings panel.
 - Collects no data.
 
 ## Install on iPhone or iPad
@@ -33,6 +34,7 @@ On YouTube, tap the small red **▶** button near the bottom-right corner. The p
 - **Redirect YouTube links** — turn redirects on or off.
 - **Play next videos instead of looping one video** — when on, a single video plays related videos after it ends, and playlists play in order. When off, yout-ube.com loops the video like before.
 - **Open in background tab** — open the new tab behind your YouTube tab.
+- **Queue** — tap **+ Queue** on a video card to add it to your queue. Tap **Play queue** to play all queued videos in order, or **Clear** to empty the queue.
 - **Donate via Venmo** — opens <https://account.venmo.com/u/mattjhagen>. Donations are optional.
 
 Settings stay on the device where you set them. Safari does not sync them between devices.

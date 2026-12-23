@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Yout-ube Redirect
 // @namespace    https://yout-ube.mattjhagen.xyz/
-// @version      1.3.1
+// @version      1.4.0
 // @description  Open YouTube links in a new tab. Plays related videos after a video ends and keeps playlists in order. Includes on/off and background-tab controls.
 // @match        *://*.youtube.com/*
 // @run-at       document-start
@@ -32,6 +32,28 @@
   const MAX_REDIRECT_DEPTH = 2;
   const RELATED_LIMIT = 20;
   const RELATED_TIMEOUT_MS = 2500;
+  const QUEUE_LIMIT = 50;
+  const CARD_SELECTOR = [
+    'ytd-rich-item-renderer',
+    'ytd-video-renderer',
+    'ytd-grid-video-renderer',
+    'ytd-compact-video-renderer',
+    'ytd-playlist-video-renderer',
+    'ytd-reel-item-renderer',
+    'yt-lockup-view-model',
+    'ytm-video-with-context-renderer',
+    'ytm-compact-video-renderer',
+    'ytm-rich-item-renderer',
+    'ytm-reel-item-renderer',
+    'ytm-shorts-lockup-view-model',
+    'ytm-playlist-video-renderer'
+  ].join(',');
+  const QUEUE_CSS = [
+    '.yout-ube-add-btn { position: absolute; top: 6px; left: 6px; z-index: 30; display: inline-flex; align-items: center; justify-content: center; min-height: 26px; padding: 4px 9px; border: 0; border-radius: 999px; background: rgba(0, 0, 0, 0.8); color: #fff; font: 600 12px/1.2 Roboto, Arial, sans-serif; cursor: pointer; opacity: 0.92; -webkit-appearance: none; appearance: none; }',
+    '.yout-ube-add-btn:hover, .yout-ube-add-btn:focus-visible { background: #e6212f; opacity: 1; }',
+    '.yout-ube-add-btn.queued { background: #e6212f; }',
+    '[data-yout-ube-card="1"] { position: relative !important; }'
+  ].join('\n');
   const UI_ID = 'yout-ube-userscript-ui';
 
   function cleanPath(pathname) {
@@ -246,6 +268,40 @@
     return embedUrlForLink(resolveLink(rawUrl, baseUrl), relatedIds);
   }
 
+  function normalizeQueue(value) {
+    const items = [];
+    if (!Array.isArray(value)) return items;
+    for (let i = 0; i < value.length && items.length < QUEUE_LIMIT; i += 1) {
+      const item = value[i];
+      const id = typeof item === 'string' ? item : item && typeof item === 'object' ? item.id : null;
+      if (typeof id !== 'string' || !VIDEO_ID.test(id)) continue;
+      let duplicate = false;
+      for (let j = 0; j < items.length; j += 1) {
+        if (items[j].id === id) {
+          duplicate = true;
+          break;
+        }
+      }
+      if (duplicate) continue;
+      const rawTitle = item && typeof item === 'object' && typeof item.title === 'string' ? item.title : '';
+      items.push({ id: id, title: rawTitle.replace(/\s+/g, ' ').trim().slice(0, 140) || 'Video' });
+    }
+    return items;
+  }
+
+  function queuePlayUrl(value) {
+    const items = normalizeQueue(value);
+    if (items.length === 0) return null;
+    const ids = [];
+    for (let i = 0; i < items.length; i += 1) ids.push(items[i].id);
+    const params = new URLSearchParams();
+    params.set('autoplay', '1');
+    params.set('iv_load_policy', '3');
+    params.set('playlist', ids.join(','));
+    params.set('loop', '1');
+    return playerPageUrl(ids[0], params);
+  }
+
   function relatedFromData(data, currentId, limit) {
     const ids = [];
     const max = typeof limit === 'number' ? limit : RELATED_LIMIT;
@@ -414,6 +470,8 @@
       extractInitialData: extractInitialData,
       extractRelatedVideoIds: extractRelatedVideoIds,
       normalizeSettings: normalizeSettings,
+      normalizeQueue: normalizeQueue,
+      queuePlayUrl: queuePlayUrl,
       YOUT_UBE_ORIGIN: YOUT_UBE_ORIGIN,
       PLAYER_PAGE_ORIGIN: PLAYER_PAGE_ORIGIN,
       YOUTUBE_NOCOOKIE_ORIGIN: YOUTUBE_NOCOOKIE_ORIGIN,
@@ -513,7 +571,37 @@
     '  font-weight: 600;',
     '  text-decoration: none;',
     '}',
-    '#yout-ube-userscript-panel .yu-donate:hover { text-decoration: underline; }',
+        '  #yout-ube-userscript-panel .yu-donate:hover { text-decoration: underline; }',
+    '  #yout-ube-userscript-panel .yu-queue {',
+    '    margin: 8px 0 2px;',
+    '    padding-top: 8px;',
+    '    border-top: 1px solid rgba(0, 0, 0, 0.12);',
+    '  }',
+    '  #yout-ube-userscript-panel .yu-queue-count {',
+    '    margin: 0 0 6px;',
+    '    font-size: 12px;',
+    '    font-weight: 600;',
+    '    color: #444;',
+    '  }',
+    '  #yout-ube-userscript-panel .yu-actions {',
+    '    display: flex;',
+    '    gap: 6px;',
+    '  }',
+    '  #yout-ube-userscript-panel .yu-btn {',
+    '    flex: 1 1 0;',
+    '    min-height: 30px;',
+    '    padding: 5px 8px;',
+    '    border: 0;',
+    '    border-radius: 8px;',
+    '    font-size: 12px;',
+    '    font-weight: 600;',
+    '    cursor: pointer;',
+    '    -webkit-appearance: none;',
+    '    appearance: none;',
+    '  }',
+    '  #yout-ube-userscript-panel .yu-btn.primary { background: #e6212f; color: #fff; }',
+    '  #yout-ube-userscript-panel .yu-btn.secondary { background: #e9edf2; color: #333; }',
+    '  #yout-ube-userscript-panel .yu-btn:disabled { opacity: 0.45; cursor: default; }',
     '@media (prefers-color-scheme: dark) {',
     '  #yout-ube-userscript-panel {',
     '    background: #212121;',
@@ -522,6 +610,9 @@
     '  }',
     '  #yout-ube-userscript-close { color: #f1f1f1; }',
     '  #yout-ube-userscript-panel .yu-note { color: #aaa; }',
+    '  #yout-ube-userscript-panel .yu-queue { border-top-color: rgba(255, 255, 255, 0.16); }',
+    '  #yout-ube-userscript-panel .yu-queue-count { color: #ccc; }',
+    '  #yout-ube-userscript-panel .yu-btn.secondary { background: #3a3a3a; color: #eee; }',
     '  #yout-ube-userscript-panel .yu-donate { color: #ff6b6b; }',
     '}'
   ].join('\n');
@@ -533,6 +624,7 @@
   let observer = null;
   let active = false;
   let ui = null;
+  let queue = [];
   // Start as off until stored settings load, so a disabled script never
   // touches the page.
   let settings = { enabled: false, openInBackground: DEFAULT_SETTINGS.openInBackground, playNext: DEFAULT_SETTINGS.playNext };
@@ -652,6 +744,159 @@
     }
   }
 
+  function ensureQueueStyles() {
+    if (!document.documentElement || document.getElementById('yout-ube-queue-style')) return;
+    const style = document.createElement('style');
+    style.id = 'yout-ube-queue-style';
+    style.textContent = QUEUE_CSS;
+    (document.head || document.documentElement).appendChild(style);
+  }
+
+  function isQueued(videoId) {
+    for (let i = 0; i < queue.length; i += 1) {
+      if (queue[i].id === videoId) return true;
+    }
+    return false;
+  }
+
+  function updateQueueButton(button) {
+    if (!button) return;
+    const videoId = button.getAttribute('data-yout-ube-queue-id') || '';
+    const queued = isQueued(videoId);
+    button.textContent = queued ? '\u2713 Queued' : '+ Queue';
+    button.classList.toggle('queued', queued);
+    button.setAttribute('aria-pressed', queued ? 'true' : 'false');
+    button.setAttribute('aria-label', queued ? 'Remove from queue' : 'Add to queue');
+    button.title = queued ? 'Remove from queue' : 'Add to queue';
+  }
+
+  function refreshQueueButtons() {
+    const buttons = document.querySelectorAll('.yout-ube-add-btn');
+    for (let i = 0; i < buttons.length; i += 1) {
+      updateQueueButton(buttons[i]);
+    }
+  }
+
+  function saveQueue() {
+    writeSetting('queue', queue);
+  }
+
+  function toggleQueue(videoId, title) {
+    if (typeof videoId !== 'string' || !VIDEO_ID.test(videoId)) return;
+    let found = -1;
+    for (let i = 0; i < queue.length; i += 1) {
+      if (queue[i].id === videoId) {
+        found = i;
+        break;
+      }
+    }
+    if (found !== -1) {
+      queue.splice(found, 1);
+    } else {
+      if (queue.length >= QUEUE_LIMIT) queue.shift();
+      const clean = typeof title === 'string' ? title.replace(/\s+/g, ' ').trim().slice(0, 140) : '';
+      queue.push({ id: videoId, title: clean || 'Video' });
+    }
+    saveQueue();
+    refreshQueueButtons();
+    updateUi();
+  }
+
+  function cleanCardTitle(text) {
+    return String(text || '').replace(/\s+/g, ' ').trim().slice(0, 140);
+  }
+
+  function cardTitle(card, anchor) {
+    const selectors = [
+      '#video-title',
+      'a#video-title-link',
+      'yt-formatted-string#video-title',
+      '.yt-lockup-metadata-view-model__title',
+      'h3',
+      'h2'
+    ];
+    for (let i = 0; i < selectors.length; i += 1) {
+      const element = card.querySelector(selectors[i]);
+      if (!element) continue;
+      const text = cleanCardTitle(element.getAttribute('title') || element.textContent);
+      if (text) return text;
+    }
+    const fallback = cleanCardTitle(anchor.getAttribute('aria-label') || anchor.getAttribute('title') || anchor.textContent);
+    return fallback || 'Video';
+  }
+
+  function removeQueueButtons() {
+    const buttons = document.querySelectorAll('.yout-ube-add-btn');
+    for (let i = 0; i < buttons.length; i += 1) {
+      if (buttons[i].parentNode) buttons[i].parentNode.removeChild(buttons[i]);
+    }
+    const cards = document.querySelectorAll('[data-yout-ube-card]');
+    for (let j = 0; j < cards.length; j += 1) {
+      cards[j].removeAttribute('data-yout-ube-card');
+      cards[j].removeAttribute('data-yout-ube-video');
+    }
+  }
+
+  function enhanceCard(card) {
+    if (!card || card.nodeType !== 1 || isUiNode(card)) return;
+    if (card.parentElement && typeof card.parentElement.closest === 'function' &&
+        card.parentElement.closest(CARD_SELECTOR)) return;
+
+    const anchors = card.querySelectorAll('a[href]');
+    let anchor = null;
+    let link = null;
+    for (let i = 0; i < anchors.length; i += 1) {
+      const href = anchors[i].getAttribute('href');
+      const state = rewrittenAnchors.get(anchors[i]);
+      const sourceHref = state && href === state.href ? state.originalHref : href;
+      const candidate = sourceHref === null ? null : resolveLink(sourceHref, pageBase());
+      if (candidate && candidate.type === 'video') {
+        anchor = anchors[i];
+        link = candidate;
+        break;
+      }
+    }
+    if (!anchor || !link) return;
+
+    const title = cardTitle(card, anchor);
+    let button = card.querySelector('.yout-ube-add-btn');
+    if (button) {
+      card.setAttribute('data-yout-ube-card', '1');
+      card.setAttribute('data-yout-ube-video', link.videoId);
+      button.setAttribute('data-yout-ube-queue-id', link.videoId);
+      button.setAttribute('data-yout-ube-queue-title', title);
+      updateQueueButton(button);
+      return;
+    }
+
+    button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'yout-ube-add-btn';
+    button.setAttribute('data-yout-ube-queue-id', link.videoId);
+    button.setAttribute('data-yout-ube-queue-title', title);
+    button.addEventListener('click', function onQueueButtonClick(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
+      toggleQueue(button.getAttribute('data-yout-ube-queue-id'), button.getAttribute('data-yout-ube-queue-title'));
+    }, true);
+    card.setAttribute('data-yout-ube-card', '1');
+    card.setAttribute('data-yout-ube-video', link.videoId);
+    updateQueueButton(button);
+    card.appendChild(button);
+  }
+
+  function enhanceCards(root) {
+    if (!root || root.nodeType !== 1 || isUiNode(root)) return;
+    const cards = [];
+    if (typeof root.matches === 'function' && root.matches(CARD_SELECTOR)) cards.push(root);
+    if (typeof root.querySelectorAll === 'function') {
+      const found = root.querySelectorAll(CARD_SELECTOR);
+      for (let i = 0; i < found.length; i += 1) cards.push(found[i]);
+    }
+    for (let i = 0; i < cards.length; i += 1) enhanceCard(cards[i]);
+  }
+
   function handleMutations(mutations) {
     if (!active) return;
 
@@ -669,14 +914,19 @@
       if (mutation.type === 'childList') {
         for (let j = 0; j < mutation.addedNodes.length; j += 1) {
           const node = mutation.addedNodes[j];
-          if (node.nodeType === 1 && !isUiNode(node)) rewriteTree(node);
+          if (node.nodeType === 1 && !isUiNode(node)) {
+            rewriteTree(node);
+            enhanceCards(node);
+          }
         }
       }
     }
   }
 
   function scanDocument() {
-    if (active) rewriteTree(document);
+    if (!active) return;
+    rewriteTree(document);
+    enhanceCards(document.documentElement);
     mountUi();
   }
 
@@ -685,6 +935,7 @@
 
     if (enabled) {
       active = true;
+      ensureQueueStyles();
       observer = new MutationObserver(handleMutations);
       observer.observe(document, {
         childList: true,
@@ -696,6 +947,7 @@
         document.addEventListener('DOMContentLoaded', scanDocument, { once: true });
       }
       rewriteTree(document);
+      enhanceCards(document.documentElement);
       return;
     }
 
@@ -706,6 +958,7 @@
     }
     document.removeEventListener('DOMContentLoaded', scanDocument);
     restoreAllAnchors();
+    removeQueueButtons();
   }
 
   function findLink(event) {
@@ -913,9 +1166,22 @@
     const enabledInput = ui.querySelector('#yout-ube-userscript-enabled');
     const playNextInput = ui.querySelector('#yout-ube-userscript-playnext');
     const backgroundInput = ui.querySelector('#yout-ube-userscript-background');
+    const queueCount = ui.querySelector('#yout-ube-userscript-queue-count');
+    const playQueueButton = ui.querySelector('#yout-ube-userscript-play-queue');
+    const clearQueueButton = ui.querySelector('#yout-ube-userscript-clear-queue');
     if (enabledInput) enabledInput.checked = settings.enabled === true;
     if (playNextInput) playNextInput.checked = settings.playNext === true;
     if (backgroundInput) backgroundInput.checked = settings.openInBackground === true;
+    if (queueCount) {
+      queueCount.textContent = queue.length === 0
+        ? 'No videos queued'
+        : queue.length + (queue.length === 1 ? ' video queued' : ' videos queued');
+    }
+    if (playQueueButton) {
+      playQueueButton.disabled = queue.length === 0;
+      playQueueButton.textContent = queue.length > 0 ? 'Play queue (' + queue.length + ')' : 'Play queue';
+    }
+    if (clearQueueButton) clearQueueButton.disabled = queue.length === 0;
   }
 
   function syncUiVisibility() {
@@ -985,6 +1251,29 @@
     backgroundLabel.appendChild(backgroundInput);
     backgroundLabel.appendChild(backgroundText);
 
+    const queueBox = document.createElement('div');
+    queueBox.className = 'yu-queue';
+    const queueCount = document.createElement('p');
+    queueCount.className = 'yu-queue-count';
+    queueCount.id = 'yout-ube-userscript-queue-count';
+    queueCount.textContent = 'No videos queued';
+    const actions = document.createElement('div');
+    actions.className = 'yu-actions';
+    const playQueueButton = document.createElement('button');
+    playQueueButton.type = 'button';
+    playQueueButton.id = 'yout-ube-userscript-play-queue';
+    playQueueButton.className = 'yu-btn primary';
+    playQueueButton.textContent = 'Play queue';
+    const clearQueueButton = document.createElement('button');
+    clearQueueButton.type = 'button';
+    clearQueueButton.id = 'yout-ube-userscript-clear-queue';
+    clearQueueButton.className = 'yu-btn secondary';
+    clearQueueButton.textContent = 'Clear';
+    actions.appendChild(playQueueButton);
+    actions.appendChild(clearQueueButton);
+    queueBox.appendChild(queueCount);
+    queueBox.appendChild(actions);
+
     const note = document.createElement('p');
     note.className = 'yu-note';
     note.textContent = 'Settings stay on this device.';
@@ -1000,6 +1289,7 @@
     panel.appendChild(enabledLabel);
     panel.appendChild(playNextLabel);
     panel.appendChild(backgroundLabel);
+    panel.appendChild(queueBox);
     panel.appendChild(note);
     panel.appendChild(donate);
     container.appendChild(toggle);
@@ -1037,6 +1327,19 @@
       writeSetting('openInBackground', settings.openInBackground);
     });
 
+    playQueueButton.addEventListener('click', function onPlayQueueClick() {
+      const url = queuePlayUrl(queue);
+      if (!url) return;
+      requestOpen(url);
+    });
+
+    clearQueueButton.addEventListener('click', function onClearQueueClick() {
+      queue = [];
+      saveQueue();
+      refreshQueueButtons();
+      updateUi();
+    });
+
     document.addEventListener('click', function onDocumentClick(event) {
       if (!panel.classList.contains('open')) return;
       if (container.contains(event.target)) return;
@@ -1065,11 +1368,14 @@
     Promise.all([
       readSetting('enabled', DEFAULT_SETTINGS.enabled),
       readSetting('openInBackground', DEFAULT_SETTINGS.openInBackground),
-      readSetting('playNext', DEFAULT_SETTINGS.playNext)
+      readSetting('playNext', DEFAULT_SETTINGS.playNext),
+      readSetting('queue', [])
     ]).then(function onLoaded(values) {
       settings = normalizeSettings({ enabled: values[0], openInBackground: values[1], playNext: values[2] });
+      queue = normalizeQueue(values[3]);
       applyEnabledState(settings.enabled);
       updateUi();
+      refreshQueueButtons();
     });
   }
 

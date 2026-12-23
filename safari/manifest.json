@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Yout-ube Redirect",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "description": "Open YouTube video and playlist links in a new tab. Plays related videos after a video ends and keeps playlists in order.",
   "icons": {
     "16": "icons/icon16.png",

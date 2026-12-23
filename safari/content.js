@@ -19,6 +19,28 @@
   const MAX_REDIRECT_DEPTH = 2;
   const RELATED_LIMIT = 20;
   const RELATED_TIMEOUT_MS = 2500;
+  const QUEUE_LIMIT = 50;
+  const CARD_SELECTOR = [
+    'ytd-rich-item-renderer',
+    'ytd-video-renderer',
+    'ytd-grid-video-renderer',
+    'ytd-compact-video-renderer',
+    'ytd-playlist-video-renderer',
+    'ytd-reel-item-renderer',
+    'yt-lockup-view-model',
+    'ytm-video-with-context-renderer',
+    'ytm-compact-video-renderer',
+    'ytm-rich-item-renderer',
+    'ytm-reel-item-renderer',
+    'ytm-shorts-lockup-view-model',
+    'ytm-playlist-video-renderer'
+  ].join(',');
+  const QUEUE_CSS = [
+    '.yout-ube-add-btn { position: absolute; top: 6px; left: 6px; z-index: 30; display: inline-flex; align-items: center; justify-content: center; min-height: 26px; padding: 4px 9px; border: 0; border-radius: 999px; background: rgba(0, 0, 0, 0.8); color: #fff; font: 600 12px/1.2 Roboto, Arial, sans-serif; cursor: pointer; opacity: 0.92; -webkit-appearance: none; appearance: none; }',
+    '.yout-ube-add-btn:hover, .yout-ube-add-btn:focus-visible { background: #e6212f; opacity: 1; }',
+    '.yout-ube-add-btn.queued { background: #e6212f; }',
+    '[data-yout-ube-card="1"] { position: relative !important; }'
+  ].join('\n');
 
   function cleanPath(pathname) {
     if (!pathname || pathname === '/') return '/';
@@ -237,6 +259,40 @@
     return embedUrlForLink(resolveLink(rawUrl, baseUrl), relatedIds);
   }
 
+  function normalizeQueue(value) {
+    const items = [];
+    if (!Array.isArray(value)) return items;
+    for (let i = 0; i < value.length && items.length < QUEUE_LIMIT; i += 1) {
+      const item = value[i];
+      const id = typeof item === 'string' ? item : item && typeof item === 'object' ? item.id : null;
+      if (typeof id !== 'string' || !VIDEO_ID.test(id)) continue;
+      let duplicate = false;
+      for (let j = 0; j < items.length; j += 1) {
+        if (items[j].id === id) {
+          duplicate = true;
+          break;
+        }
+      }
+      if (duplicate) continue;
+      const rawTitle = item && typeof item === 'object' && typeof item.title === 'string' ? item.title : '';
+      items.push({ id: id, title: rawTitle.replace(/\s+/g, ' ').trim().slice(0, 140) || 'Video' });
+    }
+    return items;
+  }
+
+  function queuePlayUrl(value) {
+    const items = normalizeQueue(value);
+    if (items.length === 0) return null;
+    const ids = [];
+    for (let i = 0; i < items.length; i += 1) ids.push(items[i].id);
+    const params = new URLSearchParams();
+    params.set('autoplay', '1');
+    params.set('iv_load_policy', '3');
+    params.set('playlist', ids.join(','));
+    params.set('loop', '1');
+    return playerPageUrl(ids[0], params);
+  }
+
   function relatedFromData(data, currentId, limit) {
     const ids = [];
     const max = typeof limit === 'number' ? limit : RELATED_LIMIT;
@@ -407,6 +463,8 @@
       extractInitialData: extractInitialData,
       extractRelatedVideoIds: extractRelatedVideoIds,
       normalizeSettings: normalizeSettings,
+      normalizeQueue: normalizeQueue,
+      queuePlayUrl: queuePlayUrl,
       YOUT_UBE_ORIGIN: YOUT_UBE_ORIGIN,
       PLAYER_PAGE_ORIGIN: PLAYER_PAGE_ORIGIN,
       YOUTUBE_NOCOOKIE_ORIGIN: YOUTUBE_NOCOOKIE_ORIGIN,
@@ -423,6 +481,7 @@
   const relatedCache = new Map();
   let observer = null;
   let active = false;
+  let queue = [];
   // Start as off until stored settings load, so a disabled extension never
   // touches the page.
   let settings = { enabled: false, openInBackground: DEFAULT_SETTINGS.openInBackground, playNext: DEFAULT_SETTINGS.playNext };
@@ -536,6 +595,160 @@
     }
   }
 
+  function ensureQueueStyles() {
+    if (!document.documentElement || document.getElementById('yout-ube-queue-style')) return;
+    const style = document.createElement('style');
+    style.id = 'yout-ube-queue-style';
+    style.textContent = QUEUE_CSS;
+    (document.head || document.documentElement).appendChild(style);
+  }
+
+  function isQueued(videoId) {
+    for (let i = 0; i < queue.length; i += 1) {
+      if (queue[i].id === videoId) return true;
+    }
+    return false;
+  }
+
+  function updateQueueButton(button) {
+    if (!button) return;
+    const videoId = button.getAttribute('data-yout-ube-queue-id') || '';
+    const queued = isQueued(videoId);
+    button.textContent = queued ? '\u2713 Queued' : '+ Queue';
+    button.classList.toggle('queued', queued);
+    button.setAttribute('aria-pressed', queued ? 'true' : 'false');
+    button.setAttribute('aria-label', queued ? 'Remove from queue' : 'Add to queue');
+    button.title = queued ? 'Remove from queue' : 'Add to queue';
+  }
+
+  function refreshQueueButtons() {
+    const buttons = document.querySelectorAll('.yout-ube-add-btn');
+    for (let i = 0; i < buttons.length; i += 1) {
+      updateQueueButton(buttons[i]);
+    }
+  }
+
+  function saveQueue() {
+    if (typeof chrome === 'undefined' || !chrome.storage || !chrome.storage.local ||
+        typeof chrome.storage.local.set !== 'function') return;
+    chrome.storage.local.set({ queue: queue });
+  }
+
+  function toggleQueue(videoId, title) {
+    if (typeof videoId !== 'string' || !VIDEO_ID.test(videoId)) return;
+    let found = -1;
+    for (let i = 0; i < queue.length; i += 1) {
+      if (queue[i].id === videoId) {
+        found = i;
+        break;
+      }
+    }
+    if (found !== -1) {
+      queue.splice(found, 1);
+    } else {
+      if (queue.length >= QUEUE_LIMIT) queue.shift();
+      const clean = typeof title === 'string' ? title.replace(/\s+/g, ' ').trim().slice(0, 140) : '';
+      queue.push({ id: videoId, title: clean || 'Video' });
+    }
+    saveQueue();
+    refreshQueueButtons();
+  }
+
+  function cleanCardTitle(text) {
+    return String(text || '').replace(/\s+/g, ' ').trim().slice(0, 140);
+  }
+
+  function cardTitle(card, anchor) {
+    const selectors = [
+      '#video-title',
+      'a#video-title-link',
+      'yt-formatted-string#video-title',
+      '.yt-lockup-metadata-view-model__title',
+      'h3',
+      'h2'
+    ];
+    for (let i = 0; i < selectors.length; i += 1) {
+      const element = card.querySelector(selectors[i]);
+      if (!element) continue;
+      const text = cleanCardTitle(element.getAttribute('title') || element.textContent);
+      if (text) return text;
+    }
+    const fallback = cleanCardTitle(anchor.getAttribute('aria-label') || anchor.getAttribute('title') || anchor.textContent);
+    return fallback || 'Video';
+  }
+
+  function removeQueueButtons() {
+    const buttons = document.querySelectorAll('.yout-ube-add-btn');
+    for (let i = 0; i < buttons.length; i += 1) {
+      if (buttons[i].parentNode) buttons[i].parentNode.removeChild(buttons[i]);
+    }
+    const cards = document.querySelectorAll('[data-yout-ube-card]');
+    for (let j = 0; j < cards.length; j += 1) {
+      cards[j].removeAttribute('data-yout-ube-card');
+      cards[j].removeAttribute('data-yout-ube-video');
+    }
+  }
+
+  function enhanceCard(card) {
+    if (!card || card.nodeType !== 1) return;
+    if (card.parentElement && typeof card.parentElement.closest === 'function' &&
+        card.parentElement.closest(CARD_SELECTOR)) return;
+
+    const anchors = card.querySelectorAll('a[href]');
+    let anchor = null;
+    let link = null;
+    for (let i = 0; i < anchors.length; i += 1) {
+      const href = anchors[i].getAttribute('href');
+      const state = rewrittenAnchors.get(anchors[i]);
+      const sourceHref = state && href === state.href ? state.originalHref : href;
+      const candidate = sourceHref === null ? null : resolveLink(sourceHref, pageBase());
+      if (candidate && candidate.type === 'video') {
+        anchor = anchors[i];
+        link = candidate;
+        break;
+      }
+    }
+    if (!anchor || !link) return;
+
+    const title = cardTitle(card, anchor);
+    let button = card.querySelector('.yout-ube-add-btn');
+    if (button) {
+      card.setAttribute('data-yout-ube-card', '1');
+      card.setAttribute('data-yout-ube-video', link.videoId);
+      button.setAttribute('data-yout-ube-queue-id', link.videoId);
+      button.setAttribute('data-yout-ube-queue-title', title);
+      updateQueueButton(button);
+      return;
+    }
+
+    button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'yout-ube-add-btn';
+    button.setAttribute('data-yout-ube-queue-id', link.videoId);
+    button.setAttribute('data-yout-ube-queue-title', title);
+    button.addEventListener('click', function onQueueButtonClick(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
+      toggleQueue(button.getAttribute('data-yout-ube-queue-id'), button.getAttribute('data-yout-ube-queue-title'));
+    }, true);
+    card.setAttribute('data-yout-ube-card', '1');
+    card.setAttribute('data-yout-ube-video', link.videoId);
+    updateQueueButton(button);
+    card.appendChild(button);
+  }
+
+  function enhanceCards(root) {
+    if (!root || root.nodeType !== 1) return;
+    const cards = [];
+    if (typeof root.matches === 'function' && root.matches(CARD_SELECTOR)) cards.push(root);
+    if (typeof root.querySelectorAll === 'function') {
+      const found = root.querySelectorAll(CARD_SELECTOR);
+      for (let i = 0; i < found.length; i += 1) cards.push(found[i]);
+    }
+    for (let i = 0; i < cards.length; i += 1) enhanceCard(cards[i]);
+  }
+
   function handleMutations(mutations) {
     if (!active) return;
 
@@ -553,14 +766,19 @@
       if (mutation.type === 'childList') {
         for (let j = 0; j < mutation.addedNodes.length; j += 1) {
           const node = mutation.addedNodes[j];
-          if (node.nodeType === 1) rewriteTree(node);
+          if (node.nodeType === 1) {
+            rewriteTree(node);
+            enhanceCards(node);
+          }
         }
       }
     }
   }
 
   function scanDocument() {
-    if (active) rewriteTree(document);
+    if (!active) return;
+    rewriteTree(document);
+    enhanceCards(document.documentElement);
   }
 
   function applyEnabledState(enabled) {
@@ -568,6 +786,7 @@
 
     if (enabled) {
       active = true;
+      ensureQueueStyles();
       observer = new MutationObserver(handleMutations);
       observer.observe(document, {
         childList: true,
@@ -579,6 +798,7 @@
         document.addEventListener('DOMContentLoaded', scanDocument, { once: true });
       }
       rewriteTree(document);
+      enhanceCards(document.documentElement);
       return;
     }
 
@@ -589,6 +809,7 @@
     }
     document.removeEventListener('DOMContentLoaded', scanDocument);
     restoreAllAnchors();
+    removeQueueButtons();
   }
 
   function findLink(event) {
@@ -749,6 +970,15 @@
     });
   }
 
+  function loadQueue() {
+    if (typeof chrome === 'undefined' || !chrome.storage || !chrome.storage.local) return;
+    chrome.storage.local.get({ queue: [] }, function onQueueLoaded(stored) {
+      if (chrome.runtime && chrome.runtime.lastError) return;
+      queue = normalizeQueue(stored && stored.queue);
+      refreshQueueButtons();
+    });
+  }
+
   function loadInitialSettings() {
     if (typeof chrome === 'undefined' || !chrome.storage || !chrome.storage.sync) {
       settings = normalizeSettings(DEFAULT_SETTINGS);
@@ -769,6 +999,13 @@
 
   if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.onChanged) {
     chrome.storage.onChanged.addListener(function onStorageChanged(changes, areaName) {
+      if (areaName === 'local') {
+        if (changes.queue) {
+          queue = normalizeQueue(changes.queue.newValue);
+          refreshQueueButtons();
+        }
+        return;
+      }
       if (areaName !== 'sync') return;
 
       if (changes.enabled) {
@@ -785,5 +1022,6 @@
     });
   }
 
+  loadQueue();
   loadInitialSettings();
 })(typeof globalThis !== 'undefined' ? globalThis : this);
