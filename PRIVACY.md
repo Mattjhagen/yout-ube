@@ -1,6 +1,6 @@
 # Privacy Policy — Yout-ube Redirect
 
-Last updated: December 22, 2026
+Last updated: December 23, 2026
 
 Yout-ube Redirect does not collect, store, sell, or share personal information. It has no analytics, no advertising, no accounts, and no remote code.
 
@@ -12,7 +12,9 @@ The extension saves three settings: whether redirects are on or off, whether lin
 
 A content script runs only on `youtube.com` pages. It reads link addresses on the page to find YouTube videos and playlists, rewrites those links, and opens them in a new tab when you click them. When Play next video is on, it may request a YouTube watch page to read the IDs of related videos. That request goes to YouTube. It does not collect page content, browsing history, or personal information, and it does not send data to the developer.
 
-## Queue Player web app
+## Player page and Queue Player web app
+
+The player page at `yout-ube.mattjhagen.xyz/player.html` stores your playback position for each player link and your speed setting in your browser's local storage on your device, so you can resume later. These values are not sent to the developer.
 
 The Queue Player web app at `yout-ube.mattjhagen.xyz/app/` stores your queue, playback position, speed setting and optional YouTube Data API key in your browser's local storage on your device. They are not sent to the developer. Search and playlist requests go to Google's YouTube Data API with the key you provide. Playback uses YouTube's official embedded player.
 

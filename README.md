@@ -35,7 +35,9 @@ Yout-ube Redirect is free. If you want to support it, you can send a donation th
 
 ## What it opens
 
-With **Play next video** on (default), the extension opens a small player page at `yout-ube.mattjhagen.xyz/player.html`. That page holds YouTube's privacy-enhanced embed in an iframe. YouTube needs the referrer from a real web page; a direct link to `youtube-nocookie.com` has no referrer and shows error 153 on iPhone and some other browsers.
+With **Play next video** on (default), the extension opens a player page at `yout-ube.mattjhagen.xyz/player.html`. That page holds YouTube's privacy-enhanced embed in an iframe. YouTube needs the referrer from a real web page; a direct link to `youtube-nocookie.com` has no referrer and shows error 153 on iPhone and some other browsers.
+
+The player page works with the Chrome extension, the Safari extension and the Safari userscript. It adds controls below the video: previous and next, skip back and forward 10 seconds, play and pause, playback speed from 0.5x to 2x, and a sleep timer from 15 to 120 minutes. It saves your playback position for each player link and your speed setting in local storage on your device, so the next open resumes where you stopped.
 
 | Link on `youtube.com` | Opens as |
 | --- | --- |
@@ -106,7 +108,7 @@ Read the full [privacy policy](https://yout-ube.mattjhagen.xyz/privacy.html) (so
 - `popup.html`, `popup.css`, `popup.js` — toolbar settings popup with the Play next switch, queue list and Venmo donation link.
 - `welcome.html`, `welcome.css` — page shown once after installation.
 - `PRIVACY.md` — privacy policy.
-- `player.html` — player page at <https://yout-ube.mattjhagen.xyz/player.html>. It embeds the YouTube player in an iframe so YouTube gets a valid referrer.
+- `player.html` — player page at <https://yout-ube.mattjhagen.xyz/player.html>. It embeds the YouTube player in an iframe so YouTube gets a valid referrer, and adds sleep timer, resume, speed, skip and previous/next controls.
 - `privacy.html`, `privacy.css` — GitHub Pages privacy policy page at <https://yout-ube.mattjhagen.xyz/privacy.html>.
 - `icons/` — toolbar icon, popup icon and favicon images.
 - `store/` — Chrome Web Store listing copy, screenshots and upload package.
