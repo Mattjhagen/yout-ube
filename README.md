@@ -21,17 +21,17 @@ Yout-ube Redirect is free. If you want to support it, you can send a donation th
 
 ## What it opens
 
-With **Play next video** on (default), the extension opens YouTube's privacy-enhanced embed directly. This is the same player that yout-ube.com sends you to, but the extension controls the loop and playlist settings.
+With **Play next video** on (default), the extension opens a small player page at `yout-ube.mattjhagen.xyz/player.html`. That page holds YouTube's privacy-enhanced embed in an iframe. YouTube needs the referrer from a real web page; a direct link to `youtube-nocookie.com` has no referrer and shows error 153 on iPhone and some other browsers.
 
 | Link on `youtube.com` | Opens as |
 | --- | --- |
-| `https://www.youtube.com/watch?v=ID` | `https://www.youtube-nocookie.com/embed/ID` with a queue of related videos; the whole queue repeats |
-| `https://www.youtube.com/watch?v=ID&list=PL...` | `https://www.youtube-nocookie.com/embed/ID?list=PL...` starting at that video; the whole playlist repeats |
-| `https://www.youtube.com/playlist?list=PL...` | `https://www.youtube-nocookie.com/embed/videoseries?list=PL...`; the whole playlist repeats |
-| `https://www.youtube.com/shorts/ID` | `https://www.youtube-nocookie.com/embed/ID` with related videos when available |
-| `https://www.youtube.com/live/ID` | `https://www.youtube-nocookie.com/embed/ID` with related videos when available |
-| `https://www.youtube.com/embed/ID` | `https://www.youtube-nocookie.com/embed/ID` with related videos when available |
-| `https://youtu.be/ID` | `https://www.youtube-nocookie.com/embed/ID` with related videos when available |
+| `https://www.youtube.com/watch?v=ID` | Player page with embed `ID` and a queue of related videos; the whole queue repeats |
+| `https://www.youtube.com/watch?v=ID&list=PL...` | Player page with embed `ID` and `list=PL...` starting at that video; the whole playlist repeats |
+| `https://www.youtube.com/playlist?list=PL...` | Player page with embed `videoseries?list=PL...`; the whole playlist repeats |
+| `https://www.youtube.com/shorts/ID` | Player page with embed `ID` and related videos when available |
+| `https://www.youtube.com/live/ID` | Player page with embed `ID` and related videos when available |
+| `https://www.youtube.com/embed/ID` | Player page with embed `ID` and related videos when available |
+| `https://youtu.be/ID` | Player page with embed `ID` and related videos when available |
 
 If YouTube returns no related videos for a single video, the embed uses `loop=0`, so the video does not repeat.
 
@@ -68,7 +68,7 @@ See [userscript/README.md](userscript/README.md) for the full steps.
 The `safari/` folder contains a Safari Web Extension build with the same features. Apple's Safari Web Extension Packager in App Store Connect builds the iPhone app in the cloud, so you do not need a Mac. You need an Apple Developer Program membership ($99/year).
 
 1. Create an iOS app record in App Store Connect.
-2. In **Users and Access** → **Xcode Cloud** → **Safari Web Extension Packager**, upload `safari/yout-ube-redirect-safari-1.3.0.zip`.
+2. In **Users and Access** → **Xcode Cloud** → **Safari Web Extension Packager**, upload `safari/yout-ube-redirect-safari-1.3.1.zip`.
 3. Install the build through TestFlight on your iPhone.
 4. Enable the extension in Settings → Safari → Extensions, allow it on `youtube.com`, then open its popup from Safari's toolbar or menu.
 
@@ -80,7 +80,7 @@ See [safari/README.md](safari/README.md) for the full steps and notes.
 - `storage`: saves the on/off, Play next and tab settings in `chrome.storage.sync`. If you are signed in to Chrome, Chrome syncs these settings with your account. They are not sent to the developer.
 - To find related videos, the content script may request a YouTube watch page from `youtube.com`. The request goes to YouTube, not to the developer.
 - The extension collects no data.
-- It does not host videos or block ads itself. With Play next on, it opens YouTube's privacy-enhanced embed at `youtube-nocookie.com`; with it off, it opens `yout-ube.com`, a third-party site that is not affiliated with this extension. Whether a video plays without ads depends on YouTube.
+- It does not host videos or block ads itself. With Play next on, it opens the project's player page at `yout-ube.mattjhagen.xyz`, which embeds YouTube's privacy-enhanced player from `youtube-nocookie.com`; with it off, it opens `yout-ube.com`, a third-party site that is not affiliated with this extension. Whether a video plays without ads depends on YouTube.
 
 Read the full [privacy policy](https://yout-ube.mattjhagen.xyz/privacy.html) (source: [PRIVACY.md](PRIVACY.md)).
 
@@ -92,6 +92,7 @@ Read the full [privacy policy](https://yout-ube.mattjhagen.xyz/privacy.html) (so
 - `popup.html`, `popup.css`, `popup.js` — toolbar settings popup with the Play next switch and Venmo donation link.
 - `welcome.html`, `welcome.css` — page shown once after installation.
 - `PRIVACY.md` — privacy policy.
+- `player.html` — player page at <https://yout-ube.mattjhagen.xyz/player.html>. It embeds the YouTube player in an iframe so YouTube gets a valid referrer.
 - `privacy.html`, `privacy.css` — GitHub Pages privacy policy page at <https://yout-ube.mattjhagen.xyz/privacy.html>.
 - `icons/` — toolbar icon, popup icon and favicon images.
 - `store/` — Chrome Web Store listing copy, screenshots and upload package.

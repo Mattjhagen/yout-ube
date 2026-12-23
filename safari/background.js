@@ -7,9 +7,11 @@
 'use strict';
 
 const YOUT_UBE_ORIGIN = 'https://www.yout-ube.com';
+const PLAYER_PAGE_ORIGIN = 'https://yout-ube.mattjhagen.xyz';
 const YOUTUBE_NOCOOKIE_ORIGIN = 'https://www.youtube-nocookie.com';
 const ALLOWED_ORIGINS = [
   YOUT_UBE_ORIGIN,
+  PLAYER_PAGE_ORIGIN,
   YOUTUBE_NOCOOKIE_ORIGIN,
   'https://youtube-nocookie.com'
 ];

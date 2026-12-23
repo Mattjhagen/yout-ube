@@ -14,7 +14,7 @@ A content script runs only on `youtube.com` pages. It reads link addresses on th
 
 ## Other sites
 
-When you click a video or playlist link with Play next video on, the extension opens YouTube's privacy-enhanced embed at `youtube-nocookie.com`. With Play next video off, it opens `yout-ube.com`. When you click a donation link, the extension opens `account.venmo.com`. Those sites are operated by third parties and have their own privacy policies. The extension does not send them any data beyond the normal web request your browser makes when it opens a page.
+When you click a video or playlist link with Play next video on, the extension opens the project's player page at `yout-ube.mattjhagen.xyz`, which embeds YouTube's privacy-enhanced player from `youtube-nocookie.com`. With Play next video off, it opens `yout-ube.com`. When you click a donation link, the extension opens `account.venmo.com`. Those sites are operated by third parties and have their own privacy policies. The extension does not send them any data beyond the normal web request your browser makes when it opens a page.
 
 ## Changes
 

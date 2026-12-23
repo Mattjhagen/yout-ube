@@ -10,6 +10,7 @@
   'use strict';
 
   const YOUT_UBE_ORIGIN = 'https://www.yout-ube.com';
+  const PLAYER_PAGE_ORIGIN = 'https://yout-ube.mattjhagen.xyz';
   const YOUTUBE_NOCOOKIE_ORIGIN = 'https://www.youtube-nocookie.com';
   const DEFAULT_SETTINGS = Object.freeze({ enabled: true, openInBackground: false, playNext: true });
   const YOUTUBE_DOMAIN = /(^|\.)youtube\.com$/i;
@@ -173,13 +174,20 @@
     return resolveParsedLink(url, typeof depth === 'number' ? depth : 0);
   }
 
+  // Opens an HTTPS page that embeds the player in an iframe. A direct link to
+  // youtube-nocookie.com has no HTTP Referer, so YouTube blocks it with error 153.
+  function playerPageUrl(videoId, params) {
+    if (videoId) params.set('v', videoId);
+    return PLAYER_PAGE_ORIGIN + '/player.html?' + params.toString();
+  }
+
   function playlistEmbedUrl(list) {
     const params = new URLSearchParams();
     params.set('list', list);
     params.set('autoplay', '1');
     params.set('iv_load_policy', '3');
     params.set('loop', '1');
-    return YOUTUBE_NOCOOKIE_ORIGIN + '/embed/videoseries?' + params.toString();
+    return playerPageUrl(null, params);
   }
 
   function videoEmbedUrl(link, relatedIds) {
@@ -213,7 +221,7 @@
       }
     }
 
-    return YOUTUBE_NOCOOKIE_ORIGIN + '/embed/' + encodeURIComponent(link.videoId) + '?' + params.toString();
+    return playerPageUrl(link.videoId, params);
   }
 
   function embedUrlForLink(link, relatedIds) {
@@ -400,6 +408,7 @@
       extractRelatedVideoIds: extractRelatedVideoIds,
       normalizeSettings: normalizeSettings,
       YOUT_UBE_ORIGIN: YOUT_UBE_ORIGIN,
+      PLAYER_PAGE_ORIGIN: PLAYER_PAGE_ORIGIN,
       YOUTUBE_NOCOOKIE_ORIGIN: YOUTUBE_NOCOOKIE_ORIGIN,
       DEFAULT_SETTINGS: DEFAULT_SETTINGS
     };

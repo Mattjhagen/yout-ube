@@ -1,10 +1,10 @@
-# Chrome Web Store Listing — Yout-ube Redirect 1.3.0
+# Chrome Web Store Listing — Yout-ube Redirect 1.3.1
 
 Use this file as the copy-and-paste guide for the Chrome Web Store Developer Dashboard at <https://chrome.google.com/webstore/devconsole>.
 
 ## Upload package
 
-- File: `store/yout-ube-redirect-1.3.0.zip`
+- File: `store/yout-ube-redirect-1.3.1.zip`
 - `manifest.json` is at the root of the zip.
 - Contains only runtime files: `manifest.json`, `background.js`, `content.js`, `popup.html`, `popup.css`, `popup.js`, `welcome.html`, `welcome.css`, and `icons/*`.
 
@@ -19,7 +19,7 @@ Use this file as the copy-and-paste guide for the Chrome Web Store Developer Das
 | Homepage URL (optional) | `https://yout-ube.mattjhagen.xyz/` |
 | Support URL | `https://github.com/Mattjhagen/yout-ube/issues` |
 | Store icon | Use `icons/icon128.png` from the package (128×128 PNG, 96×96 artwork with 16px transparent padding). Copy for reference: `store/assets/icon-128.png`. |
-| Screenshots | Upload in order: `store/screenshots/01-open-youtube-links.png`, `store/screenshots/02-settings-and-controls.png`, `store/screenshots/03-welcome-and-donation.png` (1280×800 RGB PNG, square corners). Update screenshot 02 so it shows the Play next switch before submitting 1.3.0. |
+| Screenshots | Upload in order: `store/screenshots/01-open-youtube-links.png`, `store/screenshots/02-settings-and-controls.png`, `store/screenshots/03-welcome-and-donation.png` (1280×800 RGB PNG, square corners). Update screenshot 02 so it shows the Play next switch before submitting 1.3.1. |
 | Small promo tile | `store/assets/promo-small-440x280.png` (440×280 RGB PNG). Optional but recommended for better placement. |
 | Marquee promo tile (optional) | `store/assets/marquee-1400x560.png` (1400×560 RGB PNG). |
 
@@ -40,14 +40,14 @@ Features
 • Optional Venmo donation link in the popup and on the welcome page.
 
 How it works
-The extension runs only on youtube.com pages. It finds video and playlist links on the page and rewrites them. With Play next video on, it opens YouTube's privacy-enhanced embed directly with a related-video or playlist queue. If you turn Play next video off, links open on yout-ube.com with its original single-video loop. YouTube home, search, channel and subscription pages stay on YouTube because yout-ube.com only serves video and playlist pages. Links inside the video player (end screens, cards and the Share button) are controlled by YouTube and are not changed.
+The extension runs only on youtube.com pages. It finds video and playlist links on the page and rewrites them. With Play next video on, it opens a small player page at yout-ube.mattjhagen.xyz that embeds YouTube's privacy-enhanced player with a related-video or playlist queue. If you turn Play next video off, links open on yout-ube.com with its original single-video loop. YouTube home, search, channel and subscription pages stay on YouTube because yout-ube.com only serves video and playlist pages. Links inside the video player (end screens, cards and the Share button) are controlled by YouTube and are not changed.
 
 Privacy
 No accounts, no analytics, no ads and no data collection. Your settings are stored with Chrome's sync storage and are not sent to the developer. To find related videos, the extension may request a YouTube watch page from youtube.com. That request goes to YouTube. Read the privacy policy: https://yout-ube.mattjhagen.xyz/privacy.html
 
 Good to know
 Yout-ube Redirect is free. Donations are optional and do not unlock extra features. Donate via Venmo: https://account.venmo.com/u/mattjhagen
-This extension is not affiliated with YouTube or yout-ube.com. With Play next video on, video and playlist links open YouTube's privacy-enhanced embed at youtube-nocookie.com. With it off, they open yout-ube.com, a third-party site. Whether a video plays without ads depends on YouTube.
+This extension is not affiliated with YouTube or yout-ube.com. With Play next video on, video and playlist links open the project's player page at yout-ube.mattjhagen.xyz, which embeds YouTube's privacy-enhanced player from youtube-nocookie.com. With it off, they open yout-ube.com, a third-party site. Whether a video plays without ads depends on YouTube.
 ```
 
 ## Privacy practices tab
@@ -65,7 +65,7 @@ This extension is not affiliated with YouTube or yout-ube.com. With Play next vi
 Optional notes for reviewers:
 - A welcome page (`welcome.html`) opens once, only when `chrome.runtime.onInstalled` fires with `reason === "install"`.
 - The Venmo link (`https://account.venmo.com/u/mattjhagen`) is an optional donation link in the popup and on the welcome page. It opens in a new tab and is not tied to any feature or data collection.
-- With Play next video on, the extension opens `https://www.youtube-nocookie.com/embed/...` directly. It uses a related-video queue for single videos and keeps playlist IDs for playlist links. With Play next video off, it opens `https://www.yout-ube.com/...` as in 1.2.0.
+- With Play next video on, the extension opens `https://yout-ube.mattjhagen.xyz/player.html?...`, a page that embeds `https://www.youtube-nocookie.com/embed/...` in an iframe. The page gives YouTube a valid referrer so the player does not show error 153. It uses a related-video queue for single videos and keeps playlist IDs for playlist links. With Play next video off, it opens `https://www.yout-ube.com/...` as in 1.2.0.
 
 ## Distribution tab
 
@@ -81,7 +81,7 @@ Optional notes for reviewers:
    - 2-Step Verification is required on the Google account.
    - The account email cannot be changed later.
    - A new publisher can publish up to 2 extensions at a time.
-2. Click **Add new item** and upload `store/yout-ube-redirect-1.3.0.zip` (`manifest.json` at zip root).
+2. Click **Add new item** and upload `store/yout-ube-redirect-1.3.1.zip` (`manifest.json` at zip root).
 3. Fill or update the **Store listing** tab with the values above and upload the screenshots and promo tile.
 4. Fill the **Privacy practices** tab with the answers above.
 5. Set **Distribution** to Public and free.

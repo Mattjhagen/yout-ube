@@ -46,6 +46,7 @@ The same Userscripts app works in Safari on macOS 12 or later. Install the app, 
 ## Notes
 
 - Userscripts is a separate free app. It is not made by this project.
+- With Play next on, the script opens a player page at `https://yout-ube.mattjhagen.xyz/player.html`, which embeds the YouTube player in an iframe. YouTube needs the referrer from a real page; a direct embed link shows error 153 on iPhone and some other browsers.
 - To find related videos, the script may request a YouTube watch page from `youtube.com`. The request goes to YouTube, not to the developer.
 - This userscript is an alternative to the Safari Web Extension package in [../safari/](../safari/). The extension package needs an Apple Developer Program membership ($99/year) for App Store Connect packaging and TestFlight.
 - The script only runs on `youtube.com` pages. It does not run in the YouTube app.
