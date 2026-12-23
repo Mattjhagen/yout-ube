@@ -23,6 +23,12 @@ On a playlist card, **+ Queue** reads the playlist page from YouTube and adds it
 
 Open the extension popup to see your queue. You can remove single videos, click **Clear** to empty the queue, or click **Play queue** to play all queued videos in order and repeat the list. The queue is saved on this device with local browser storage, not synced to other devices.
 
+## Queue Player app for Mac and iPhone
+
+Open <https://yout-ube.mattjhagen.xyz/app/> in Safari or Chrome to use a web app that works on Mac and iPhone. You can install it from the browser: on iPhone use Share → **Add to Home Screen**; on Mac use **Install App** or **Add to Dock**.
+
+It uses YouTube's official embedded player and adds a queue (add, reorder, remove), a sleep timer, resume where you stopped, auto-next, repeat queue, playback speed and skip 10 seconds buttons. You can add videos by link or ID. With a free YouTube Data API key saved in the app's Settings, you can also search YouTube and add playlists. The key and queue stay in local storage on your device. The app does not remove ads, download videos or bypass YouTube rules.
+
 ## Donate
 
 Yout-ube Redirect is free. If you want to support it, you can send a donation through Venmo: [account.venmo.com/u/mattjhagen](https://account.venmo.com/u/mattjhagen). Donations are optional and do not unlock any extra features.
